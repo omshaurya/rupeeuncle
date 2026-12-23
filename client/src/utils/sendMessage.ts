@@ -10,12 +10,16 @@ export interface ContactMessage {
   trap: string;
 }
 
+/** No answer came back. The message may still have been delivered, so sending it again could repeat it. */
+export class NoAnswer extends Error {}
+
 /** Sends a message through FormSubmit. Throws with a reason that can be shown to the sender. */
 export async function sendMessage({ name, reason, message, email, phone, trap }: ContactMessage) {
+  // FormSubmit can take most of a minute to answer, even when it has delivered the message.
   const response = await fetch("https://formsubmit.co/ajax/" + CONTACT_INBOX, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(60000),
     body: JSON.stringify({
       Name: name.trim(),
       About: reason,
@@ -27,10 +31,18 @@ export async function sendMessage({ name, reason, message, email, phone, trap }:
       _template: "table",
       _honey: trap,
     }),
+  }).catch(error => {
+    // Offline is a certain failure. Otherwise the message may have left before the answer was lost.
+    if (!navigator.onLine) throw error;
+    throw new NoAnswer();
   });
   if (response.status === 429) throw new Error("Too many messages were sent. Wait a few minutes, then try again.");
+  if (response.status >= 520 || response.status === 504) throw new NoAnswer();
   // FormSubmit answers 200 even when it refuses, with success as the text "true" or "false".
-  const reply = await response.json().catch(() => null) as { success?: string | boolean; message?: string } | null;
+  const reply = await response.json().catch(error => {
+    if (error instanceof DOMException) throw new NoAnswer(); // the time ran out part-way
+    return null;
+  }) as { success?: string | boolean; message?: string } | null;
   if (response.ok && String(reply?.success) === "true") return;
   if (/activat/i.test(reply?.message ?? "")) {
     throw new Error("This form is waiting for its owner to confirm it, using the link FormSubmit has emailed them. Please try again later.");

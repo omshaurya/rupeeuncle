@@ -1,18 +1,19 @@
 import type { FormulaFn } from "../../types/calculator";
 
 /**
- * HRA (House Rent Allowance) Exemption Calculator — Section 10(13A), Rule 2A.
+ * HRA (House Rent Allowance) Exemption Calculator — Rule 279 (earlier Section 10(13A), Rule 2A).
  * Only available under the Old Tax Regime.
  *
  * Exempt HRA = minimum of:
  *   1. Actual HRA received from employer
- *   2. 50% of salary (metro city) or 40% of salary (non-metro city)
+ *   2. 50% of salary (the eight cities below) or 40% of salary (anywhere else)
  *   3. Rent paid − 10% of salary
  * where "salary" = Basic Salary + Dearness Allowance (DA forming part of retirement benefits).
  *
- * Metro city rule for FY 2025-26 (AY 2026-27): only Delhi, Mumbai, Kolkata, Chennai count as
- * metro (50%). The expansion to include Bengaluru, Pune, Hyderabad, Ahmedabad applies from
- * FY 2026-27 onward, per the Income Tax Act 2025 — NOT yet applicable for FY 2025-26 filings.
+ * The 50% cities from FY 2026-27 are Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune,
+ * Ahmedabad and Bengaluru (Rule 279, Income-tax Rules 2026):
+ * https://wm.incometaxindia.gov.in/web/guest/w/rule-279-1
+ * For FY 2025-26 only the first four got 50%.
  *
  * This is a single-period (annual) calculation, not a multi-year projection, so the
  * "yearlyData" output here represents the three comparison amounts rather than years.
@@ -40,7 +41,7 @@ export const hraFormula: FormulaFn = (inputs) => {
   const conditions = [
     { label: "Actual HRA Received", value: condition1_actualHra },
     {
-      label: `${isMetroCity ? "50%" : "40%"} of Salary (${isMetroCity ? "Metro" : "Non-Metro"})`,
+      label: `${isMetroCity ? "50%" : "40%"} of Salary`,
       value: condition2_salaryPercent,
     },
     { label: "Rent Paid − 10% of Salary", value: condition3_rentMinusTenPercent },

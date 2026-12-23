@@ -3,7 +3,7 @@ import type { CalculatorConfig, FormulaInputs } from "../../types/calculator";
 import { getFormula } from "../../engine/formulaRegistry";
 import { useLocation } from "react-router-dom";
 import { inputHash, readInputs } from "../../utils/calculatorLinks";
-import { formatResult, scheduleHeaders } from "../../utils/formatters";
+import { formatResult, readOutput, scheduleHeaders } from "../../utils/formatters";
 import { track } from "../../utils/analytics";
 import { useRecentCalculations } from "../../hooks/useRecentCalculations";
 import CalculatorInputForm from "./CalculatorInputForm";
@@ -72,6 +72,7 @@ export default function CalculatorRunner({ config }: Props) {
   const hasInsights = result.insights && result.insights.length > 0;
 
   const main = config.outputs.find(def => def.highlight) ?? config.outputs[0];
+  const answer = readOutput(main, result.outputs[main.key]);
   const results = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLDivElement>(null);
   const [showMini, setShowMini] = useState(false);
@@ -187,9 +188,9 @@ export default function CalculatorRunner({ config }: Props) {
         className={`fixed inset-x-0 bottom-0 z-30 bg-cat text-on-cat transition-transform duration-200 lg:hidden print:hidden ${showMini ? "" : "translate-y-full"}`}
       >
         <div className="wrap flex items-baseline justify-between gap-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <span className="min-w-0 leading-tight">{main.label}</span>
+          <span className="min-w-0 leading-tight">{answer.label}</span>
           <span className="shrink-0 text-2xl font-extrabold tracking-[-0.03em] tabular-nums">
-            {formatResult(main.key, result.outputs[main.key], main.unit)}
+            {formatResult(main.key, answer.value, main.unit)}
           </span>
         </div>
       </div>

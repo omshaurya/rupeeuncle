@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import type { CalculationResult, CalculatorConfig, FormulaInputs } from "../types/calculator";
-import { formatInput, formatNumberIN, formatResult, isInputVisible, scheduleHeaders } from "../utils/formatters";
+import { formatInput, formatNumberIN, formatResult, readOutput, isInputVisible, scheduleHeaders } from "../utils/formatters";
 import regularUrl from "../assets/pdf/Figtree-Regular.ttf?url";
 import boldUrl from "../assets/pdf/Figtree-Bold.ttf?url";
 
@@ -69,7 +69,8 @@ export async function exportToPDF(
 
   report.section("Results");
   for (const def of config.outputs) {
-    report.row(def.label, formatResult(def.key, result.outputs[def.key] ?? 0, def.unit), def.highlight);
+    const { label, value } = readOutput(def, result.outputs[def.key] ?? 0);
+    report.row(label, formatResult(def.key, value, def.unit), def.highlight);
   }
 
   if (result.insights?.length) {

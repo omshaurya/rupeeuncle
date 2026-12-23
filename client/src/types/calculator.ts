@@ -37,6 +37,8 @@ export interface CalculatorOutputDef {
   key: string;
   label: string;
   unit?: string;
+  /** Used in place of the label when the amount is negative, which is then shown without its minus sign. */
+  negativeLabel?: string;
   highlight?: boolean;
 }
 

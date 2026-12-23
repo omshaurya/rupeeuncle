@@ -96,7 +96,7 @@ export const moreConfigs: CalculatorConfig[] = [
       { key: "years", label: "Compare after", type: "years", defaultValue: 15, min: 1, max: 30, step: 1, unit: "yrs" },
     ],
     outputs: [
-      { key: "buyingAhead", label: "Buying is ahead by", unit: "₹", highlight: true },
+      { key: "buyingAhead", label: "Buying is ahead by", negativeLabel: "Renting is ahead by", unit: "₹", highlight: true },
       { key: "buyerWealth", label: "Buyer owns", unit: "₹" },
       { key: "renterWealth", label: "Renter owns", unit: "₹" },
       { key: "breakEvenYear", label: "Buying first pulls ahead" },
@@ -108,7 +108,7 @@ export const moreConfigs: CalculatorConfig[] = [
     icon: "home",
     faqs: [
       {
-        question: "What does a negative result mean?",
+        question: "What does “Renting is ahead by” mean?",
         answer: "Renting and investing the difference leaves you with more money than buying over the period you chose.",
       },
       {

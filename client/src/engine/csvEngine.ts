@@ -1,4 +1,4 @@
-import { formatResult, isInputVisible, scheduleHeaders } from "../utils/formatters";
+import { formatResult, readOutput, isInputVisible, scheduleHeaders } from "../utils/formatters";
 import Papa from "papaparse";
 import type { CalculationResult, CalculatorConfig, FormulaInputs } from "../types/calculator";
 
@@ -33,10 +33,10 @@ export function exportToCSV(
   rows.push({ Section: "", Value: "" });
   rows.push({ Section: "RESULTS", Value: "" });
   config.outputs.forEach((outputDef) => {
-    const value = result.outputs[outputDef.key];
+    const { label, value } = readOutput(outputDef, result.outputs[outputDef.key]);
     const text = formatResult(outputDef.key, value, outputDef.unit);
     rows.push({
-      Section: outputDef.label + (outputDef.unit ? " (" + outputDef.unit + ")" : ""),
+      Section: label + (outputDef.unit ? " (" + outputDef.unit + ")" : ""),
       Value: /^[A-Z]/.test(text) ? text : value, // some results are words, such as "Never"
     });
   });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import { sendMessage } from "../utils/sendMessage";
+import { NoAnswer, sendMessage } from "../utils/sendMessage";
 import { UncleMark } from "../components/brand/Logo";
 import PageBand from "../components/ui/PageBand";
 import { useSeo } from "../hooks/useSeo";
@@ -51,7 +51,8 @@ export default function ContactUsPage() {
 
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "unconfirmed">("idle");
+  const [slow, setSlow] = useState(false);
   const [failure, setFailure] = useState("");
   const [sentTo, setSentTo] = useState("");
   const formElement = useRef<HTMLFormElement>(null);
@@ -59,10 +60,16 @@ export default function ContactUsPage() {
   const missing = validate(form);
 
   useEffect(() => {
-    if (status !== "sent") return;
+    if (status !== "sent" && status !== "unconfirmed") return;
     // The confirmation is much shorter than the form, so bring it to the middle of the screen.
     sentHeading.current?.focus({ preventScroll: true });
     sentHeading.current?.parentElement?.scrollIntoView({ block: "center" });
+  }, [status]);
+
+  useEffect(() => {
+    if (status !== "sending") return;
+    const timer = setTimeout(() => setSlow(true), 6000);
+    return () => { clearTimeout(timer); setSlow(false); };
   }, [status]);
 
   const set = (key: keyof Form, value: string) => {
@@ -98,6 +105,10 @@ export default function ContactUsPage() {
       setForm(EMPTY);
       setStatus("sent");
     } catch (error) {
+      if (error instanceof NoAnswer) {
+        setStatus("unconfirmed");
+        return;
+      }
       // A dropped connection has a technical message, so only show the ones written for people.
       const known = error instanceof Error && error.constructor === Error;
       setFailure(known ? error.message : "Your message wasn’t sent. It’s still here, so check your connection and try again.");
@@ -121,6 +132,12 @@ export default function ContactUsPage() {
               <h2 ref={sentHeading} tabIndex={-1} className="mt-5 text-3xl font-extrabold outline-none sm:text-4xl">Message sent successfully</h2>
               <p className="mt-2 text-lg">Thank you for writing to us. We’ll reply to <strong className="[overflow-wrap:anywhere]">{sentTo}</strong>.</p>
               <button onClick={() => setStatus("idle")} className="btn-secondary mt-6">Send another message</button>
+            </div>
+          ) : status === "unconfirmed" ? (
+            <div className="rounded bg-tint p-6 sm:p-10">
+              <h2 ref={sentHeading} tabIndex={-1} className="text-3xl font-extrabold outline-none sm:text-4xl">We couldn’t confirm that your message arrived</h2>
+              <p className="mt-2 text-lg">Our email service didn’t answer in time. Your message may have reached us already, so please wait a day for a reply before you send it again.</p>
+              <button onClick={() => setStatus("idle")} className="btn-secondary mt-6">Go back to my message</button>
             </div>
           ) : (
             <form ref={formElement} onSubmit={send} noValidate>
@@ -169,6 +186,7 @@ export default function ContactUsPage() {
                 <button type="submit" disabled={status === "sending"} className="btn-primary min-h-14 w-full px-10 text-lg sm:w-auto">
                   {status === "sending" ? "Sending…" : "Submit"}
                 </button>
+                <p role="status" className="mt-3 text-muted">{slow && "Still sending. This can take up to a minute, so please keep this page open."}</p>
               </div>
             </form>
           )}

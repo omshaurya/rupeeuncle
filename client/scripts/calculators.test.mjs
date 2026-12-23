@@ -11,7 +11,7 @@ after(() => vite.close());
 const { sampleCalculatorConfigs: configs } = await vite.ssrLoadModule("/src/data/calculatorConfigs/sampleConfigs.ts");
 const { getFormula } = await vite.ssrLoadModule("/src/engine/formulaRegistry.ts");
 const { inputHash, readInputs } = await vite.ssrLoadModule("/src/utils/calculatorLinks.ts");
-const { formatResult } = await vite.ssrLoadModule("/src/utils/formatters.ts");
+const { formatResult, readOutput } = await vite.ssrLoadModule("/src/utils/formatters.ts");
 
 test("Every calculator has finite default results and shareable inputs", () => {
   assert.equal(Object.keys(configs).length, 70);
@@ -175,4 +175,19 @@ test("The list of guides matches the guides themselves", async () => {
       if (block.table) assert.ok(block.table.every(row => row.length === block.table[0].length), `Uneven table in ${slug}`);
     }
   }
+});
+
+test("HRA uses 50% in the eight cities and 40% elsewhere", () => {
+  // Salary 6,00,000. Rent is high enough for the city limit to decide.
+  const high = { hraReceivedAnnual: 400000, rentPaidAnnual: 600000 };
+  expectOutputs("hra-exemption-calculator", { ...high, isMetroCity: 1 }, { exemptHra: 300000 });
+  expectOutputs("hra-exemption-calculator", { ...high, isMetroCity: 0 }, { exemptHra: 240000 });
+  const text = JSON.stringify(configs["hra-exemption-calculator"].inputs.find(input => input.key === "isMetroCity"));
+  for (const city of ["Delhi", "Mumbai", "Kolkata", "Chennai", "Bengaluru", "Hyderabad", "Pune", "Ahmedabad"]) assert.ok(text.includes(city), city);
+});
+
+test("Rent vs Buy names whichever side is ahead", () => {
+  const def = configs["rent-vs-buy-calculator"].outputs[0];
+  assert.deepEqual(readOutput(def, -500), { label: "Renting is ahead by", value: 500 });
+  assert.deepEqual(readOutput(def, 500), { label: "Buying is ahead by", value: 500 });
 });

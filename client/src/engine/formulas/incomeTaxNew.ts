@@ -2,8 +2,8 @@ import type { FormulaFn, YearlyRow } from "../../types/calculator";
 import { NEW_REGIME_SLABS, NEW_REGIME_STANDARD_DEDUCTION, newRegimeTax } from "./newRegimeTax";
 
 /**
- * Income Tax Calculator — New Tax Regime (Section 115BAC), FY 2025-26 (AY 2026-27).
- * Slabs confirmed unchanged for FY 2026-27 per Union Budget 2026.
+ * Income Tax Calculator — New Tax Regime (Section 115BAC), FY 2026-27.
+ * The slabs are the same as for FY 2025-26.
  *
  * Slabs (annual taxable income, after standard deduction):
  *   ₹0 – ₹4,00,000        : Nil

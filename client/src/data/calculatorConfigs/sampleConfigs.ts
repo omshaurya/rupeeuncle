@@ -202,9 +202,9 @@ export const incomeTaxNewConfig: CalculatorConfig = {
   slug: "income-tax-calculator-new-regime",
   name: "Income Tax Calculator (New Regime)",
   shortDescription:
-    "Calculate your income tax liability under the New Tax Regime for FY 2025-26 (AY 2026-27).",
+    "Calculate your income tax liability under the New Tax Regime for FY 2026-27.",
   longDescription:
-    "This calculator computes your income tax under the New Tax Regime (Section 115BAC) using the slabs applicable for FY 2025-26, including the standard deduction, Section 87A rebate, and 4% health & education cess.",
+    "This calculator computes your income tax under the New Tax Regime (Section 115BAC) using the slabs for FY 2026-27, which are the same as for FY 2025-26, including the standard deduction, Section 87A rebate, and 4% health & education cess.",
   formulaKey: "incomeTaxNew",
   inputs: [
     {
@@ -239,7 +239,7 @@ export const incomeTaxNewConfig: CalculatorConfig = {
   icon: "receipt",
   faqs: [
     {
-      question: "What is the tax-free income limit under the new regime for FY 2025-26?",
+      question: "What is the tax-free income limit under the new regime for FY 2026-27?",
       answer:
         "Income up to ₹12,00,000 (taxable, after standard deduction) is effectively tax-free due to the Section 87A rebate, which covers tax liability up to ₹60,000. For salaried individuals, this means gross salary up to ₹12,75,000 can be tax-free after the ₹75,000 standard deduction.",
     },
@@ -393,7 +393,7 @@ export const hraConfig: CalculatorConfig = {
   shortDescription:
     "Calculate your House Rent Allowance (HRA) tax exemption under Section 10(13A) — Old Tax Regime only.",
   longDescription:
-    "HRA exemption under Section 10(13A) is available only to salaried employees under the Old Tax Regime who live in rented accommodation. The exempt amount is the lowest of three conditions: actual HRA received, 50%/40% of salary for metro/non-metro cities, and rent paid minus 10% of salary.",
+    "HRA exemption under Section 10(13A) is available only to salaried employees under the Old Tax Regime who live in rented accommodation. The exempt amount is the lowest of three conditions: actual HRA received, 50% of salary in eight large cities or 40% anywhere else, and rent paid minus 10% of salary.",
   formulaKey: "hra",
   inputs: [
     {
@@ -443,10 +443,10 @@ export const hraConfig: CalculatorConfig = {
       type: "select",
       defaultValue: 1,
       options: [
-        { label: "Metro (Delhi, Mumbai, Kolkata, Chennai)", value: 1 },
-        { label: "Non-Metro (all other cities)", value: 0 },
+        { label: "One of the eight large cities (50%)", value: 1 },
+        { label: "Any other place (40%)", value: 0 },
       ],
-      helpText: "For FY 2025-26: only these 4 cities qualify for the 50% metro rate. The 8-city expansion applies from FY 2026-27.",
+      helpText: "The eight are Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad. For FY 2025-26, only the first four count.",
     },
   ],
   outputs: [
@@ -464,9 +464,9 @@ export const hraConfig: CalculatorConfig = {
         "No. HRA exemption under Section 10(13A) is available only under the Old Tax Regime. If you opt for the New Tax Regime, your entire HRA is taxable.",
     },
     {
-      question: "Which cities count as metro cities for HRA?",
+      question: "Which cities get the 50% limit for HRA?",
       answer:
-        "For FY 2025-26, only Delhi, Mumbai, Kolkata, and Chennai qualify for the 50% metro rate. Bengaluru, Hyderabad, Pune, and Ahmedabad are classified as non-metro (40%) for FY 2025-26, though this changes from FY 2026-27 onward.",
+        "From FY 2026-27, eight cities: Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad. This comes from Rule 279 of the Income-tax Rules, 2026. Everywhere else the limit is 40%. For FY 2025-26, only Delhi, Mumbai, Kolkata and Chennai get 50%.",
     },
     {
       question: "What if I pay rent to my parents?",

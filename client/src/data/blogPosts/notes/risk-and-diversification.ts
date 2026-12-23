@@ -52,9 +52,9 @@ export default {
     title: "Franklin Templeton: when “safe” funds were frozen",
     body: [
       "On 23 April 2020 Franklin Templeton closed six Indian debt funds that held about ₹25,000 crore. The funds had bought bonds from lower-rated companies to earn more. When the pandemic froze the bond market, investors wanted their money and the bonds could not be sold.",
-      "Over the next three years, about ₹27,000 crore was returned, slightly more than the value on the day the funds closed. So in the end the money came back. But people who had put their emergency savings there had no access to them in the middle of a pandemic. The loss was not in the price. It was in the timing, and that is liquidity risk.",
+      "Over the next three years, about ₹27,500 crore was returned, 9% more than the value on the day the funds closed. So in the end the money came back. But people who had put their emergency savings there had no access to them in the middle of a pandemic. The loss was not in the price. It was in the timing, and that is liquidity risk.",
     ],
-    source: { name: "Angel One", url: "https://www.angelone.in/news/mutual-funds/franklin-templeton-repays-investors-of-all-suspended-debt-schemes" },
+    source: { name: "Business Standard", url: "https://www.business-standard.com/companies/news/liquidator-completes-franklin-templeton-s-debt-fund-asset-sale-process-123082200838_1.html" },
   },
   watch: [
     "A loss of 50% needs a gain of 100% to recover.",

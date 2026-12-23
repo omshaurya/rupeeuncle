@@ -34,7 +34,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "income-tax-calculator-new-regime": {
     explanation:
-      "Tax is computed using FY 2025-26 New Regime slab rates (0% up to ₹4L, then 5/10/15/20/25% across intermediate bands, rising to 30% above ₹24L) applied to income after the ₹75,000 standard deduction. A full rebate under Section 87A brings tax to zero for taxable income up to ₹12L, plus a 4% health & education cess on the remaining tax.",
+      "Tax is computed using FY 2026-27 New Regime slab rates (0% up to ₹4L, then 5/10/15/20/25% across intermediate bands, rising to 30% above ₹24L) applied to income after the ₹75,000 standard deduction. A full rebate under Section 87A brings tax to zero for taxable income up to ₹12L, plus a 4% health & education cess on the remaining tax.",
     example:
       "A gross salary of ₹15,00,000 results in taxable income of ₹14,25,000 after the standard deduction, giving a total tax liability (including cess) of approximately ₹97,500.",
   },
@@ -52,9 +52,9 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "hra-exemption-calculator": {
     explanation:
-      "HRA exemption is the LEAST of: (1) actual HRA received, (2) rent paid minus 10% of basic salary, or (3) 50% of basic salary (metro cities) or 40% (non-metro cities). Whichever of these three is smallest becomes your tax-exempt HRA amount.",
+      "HRA exemption is the LEAST of: (1) actual HRA received, (2) rent paid minus 10% of basic salary, or (3) 50% of basic salary in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad, or 40% anywhere else. Whichever of these three is smallest becomes your tax-exempt HRA amount.",
     example:
-      "On a basic salary of ₹50,000/month, HRA received of ₹25,000/month, and rent paid of ₹20,000/month in a metro city: exemption is the least of ₹3,00,000 (actual HRA), ₹1,80,000 (rent − 10% of basic), and ₹3,00,000 (50% of basic) — giving an exempt amount of ₹1,80,000 per year.",
+      "On a basic salary of ₹50,000/month, HRA received of ₹25,000/month, and rent paid of ₹20,000/month in one of the 50% cities: exemption is the least of ₹3,00,000 (actual HRA), ₹1,80,000 (rent − 10% of basic), and ₹3,00,000 (50% of basic) — giving an exempt amount of ₹1,80,000 per year.",
   },
   "lumpsum-calculator": {
     explanation:

@@ -1,4 +1,4 @@
-import type { CalculatorInputDef, FormulaInputs } from "../types/calculator";
+import type { CalculatorInputDef, CalculatorOutputDef, FormulaInputs } from "../types/calculator";
 
 /**
  * Formats a number as Indian Rupees using the Indian numbering system
@@ -47,6 +47,11 @@ export function formatResult(key: string, value: number, unit?: string) {
   return value.toLocaleString("en-IN") + (unit === "%" ? "%" : unit ? " " + unit : "");
 }
 
+/** The label and amount to show for a result. */
+export function readOutput(def: CalculatorOutputDef, value: number) {
+  return def.negativeLabel && value < 0 ? { label: def.negativeLabel, value: -value } : { label: def.label, value };
+}
+
 /** Whether an input applies, given the choices made in the other inputs. */
 export function isInputVisible(def: CalculatorInputDef, inputs: FormulaInputs): boolean {
   return !def.showIf || def.showIf.equals.some(value => value === inputs[def.showIf!.key]);
@@ -82,7 +87,7 @@ const headers: Record<string, string[]> = {
   flatVsReducing: loanHeaders,
   creditCardPayoff: ["Year", "Total paid", "Interest and GST", "Balance"],
   balanceTransfer: ["Year", "Paid if you stay", "Paid if you move", "Saved so far"],
-  rentVsBuy: ["Year", "Renter’s investments", "Buying ahead by", "Buyer’s wealth"],
+  rentVsBuy: ["Year", "Renter’s investments", "Buying minus renting", "Buyer’s wealth"],
   presentValue: ["Years", "", "Discount", "Present value"],
 };
 
