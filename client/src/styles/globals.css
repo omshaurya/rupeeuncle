@@ -1,0 +1,374 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree/wght.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Phones held sideways and other low screens. */
+@custom-variant short (@media (max-height: 30rem));
+@custom-variant not-short (@media (min-height: 30.01rem));
+
+/* The palette comes from Indian banknotes: a marigold ground, chocolate ink and magenta
+   for links and growth. Each calculator category has its own note colour (see [data-cat]).
+   Components use these names only, so light and dark are decided here and nowhere else. */
+:root {
+  --paper: #ffffff;
+  --sheet: #ffffff;
+  --tint: #f4f1f3;
+  --ink: #261310;
+  --muted: #6a5753;
+  --rule: #dcd3d3;
+  --brand: #f9b417;
+  --brand-soft: #fef0cc;
+  --on-brand: #261310;
+  --link: #ad1259;
+  --gain: #1c7048;
+  --loss: #b3261e;
+  --chart-1: #7a4632;
+  --chart-2: #c4246f;
+  --chart-3: #1b7f9d;
+  --chart-4: #76841a;
+  --chart-5: #7566c4;
+  --chart-6: #7d7f75;
+  color-scheme: light;
+}
+.dark {
+  --paper: #17100f;
+  --sheet: #201716;
+  --tint: #2c201e;
+  --ink: #f7efed;
+  --muted: #bcaba7;
+  --rule: #463633;
+  --brand-soft: #46330d;
+  --link: #ff8dbb;
+  --gain: #6fd3a0;
+  --loss: #ff9a90;
+  --chart-1: #c98f76;
+  --chart-2: #f0689f;
+  --chart-3: #4fbbd8;
+  --chart-4: #b7c92e;
+  --chart-5: #a79be0;
+  --chart-6: #a9aba0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-link: var(--link);
+  --color-gain: var(--gain);
+  --color-loss: var(--loss);
+  --color-cat: var(--cat, var(--brand));
+  --color-on-cat: var(--on-cat, var(--on-brand));
+  --font-sans: "Figtree Variable", "Figtree Fallback", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 0.25rem;
+}
+
+/* Holds the layout still while Figtree loads. */
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial");
+  size-adjust: 99%;
+  ascent-override: 96%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+[data-cat="investment"] { --cat: #f9b417; --on-cat: #261310; }
+[data-cat="loans"] { --cat: #3db4d2; --on-cat: #261310; }
+[data-cat="banking"] { --cat: #b9ca35; --on-cat: #261310; }
+[data-cat="tax"] { --cat: #ee76ab; --on-cat: #261310; }
+[data-cat="personal-finance"] { --cat: #aea3e6; --on-cat: #261310; }
+[data-cat="insurance"] { --cat: #b3b5aa; --on-cat: #261310; }
+[data-cat="business"] { --cat: #7a4632; --on-cat: #ffffff; }
+
+@layer base {
+  html {
+    /* Everything grows together on very wide screens instead of leaving them half empty. */
+    font-size: max(100%, min(0.82vw, 1.5rem));
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "tnum" 0;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    letter-spacing: -0.02em;
+  }
+  p, li, dd {
+    text-wrap: pretty;
+  }
+  button, summary, [role="option"], select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8;
+  }
+  .card-surface {
+    @apply rounded border border-rule bg-sheet;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded bg-ink px-5 py-2.5 font-semibold text-paper transition-colors hover:bg-link disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded border border-ink px-5 py-2.5 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper disabled:opacity-60;
+  }
+  .field {
+    @apply min-h-12 w-full rounded border border-muted bg-sheet px-3 py-2.5 text-base text-ink placeholder:text-muted;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--loss);
+  }
+  .btn-primary, .btn-secondary {
+    @apply active:translate-y-0.5;
+  }
+  .link {
+    @apply font-semibold text-link underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .skeleton {
+    @apply animate-pulse rounded bg-tint;
+  }
+
+  /* Sliders. --fill is the filled share of the track, set by the component. */
+  .slider {
+    @apply block h-11 w-full appearance-none bg-transparent;
+    --track: var(--rule);
+    --bar: var(--ink);
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(to right, var(--bar) var(--fill), var(--track) var(--fill));
+  }
+  .slider::-moz-range-track {
+    height: 6px;
+    background: linear-gradient(to right, var(--bar) var(--fill), var(--track) var(--fill));
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;
+    border-radius: 50%;
+    border: 3px solid var(--bar);
+    background: var(--cat, var(--brand));
+    cursor: grab;
+  }
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid var(--bar);
+    background: var(--cat, var(--brand));
+    cursor: grab;
+  }
+  .slider:active::-webkit-slider-thumb {
+    cursor: grabbing;
+  }
+
+  /* Banknote line work drawn on when a page opens. */
+  .engraving path {
+    fill: none;
+    stroke: currentColor;
+    stroke-dasharray: 1;
+    animation: engrave 1.8s cubic-bezier(0.3, 0, 0.1, 1) both;
+  }
+  @keyframes engrave {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Page titles slide up from behind the line below them. */
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  }
+  @keyframes rise {
+    from { transform: translateY(0.45em); clip-path: inset(0 0 100% 0); }
+    to { transform: none; clip-path: inset(-0.2em -0.2em -0.3em -0.2em); }
+  }
+
+  /* Blocks marked data-reveal move into place as they are scrolled to. useReveal sets
+     data-hidden only on blocks below the fold, so nothing is hidden without JavaScript. */
+  [data-reveal] {
+    transition: opacity 0.6s ease-out, translate 0.7s cubic-bezier(0.2, 0.7, 0.1, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal][data-hidden] {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+
+  .logo-mark {
+    transition: transform 0.7s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  a:hover .logo-mark {
+    transform: rotateY(360deg);
+  }
+
+  .tick { animation: art-pop 0.35s ease-out; }
+  .coin-in { animation: coin-in 1s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  @keyframes coin-in { from { transform: translateX(-6rem) rotate(-540deg); opacity: 0; } }
+
+  /* Reading progress, drawn by the scroll position where the browser supports it. */
+  .read-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .read-progress {
+      @apply fixed inset-x-0 top-16 z-40 block h-1 origin-left bg-cat print:hidden;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+    .engraving {
+      animation: turn linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+  @keyframes progress { from { scale: 0 1; } }
+  @keyframes turn { to { rotate: 50deg; } }
+
+  /* Topic drawings. They rest in their final state; .art-run plays them. */
+  .topic-art {
+    --art-a: var(--on-cat, #261310);
+    --art-b: #ffffff;
+    --art-c: #d81b66;
+    --art-ink: #261310;
+    @apply block h-auto w-full overflow-visible;
+  }
+  [data-cat="business"] .topic-art {
+    --art-b: #fef0cc;
+    --art-c: #f9b417;
+  }
+  [data-cat="tax"] .topic-art {
+    --art-c: #7a4632;
+  }
+  .topic-art .art-line, .topic-art .art-draw {
+    fill: none;
+    stroke: var(--art-a);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .topic-art .art-ink { stroke: var(--art-ink); }
+  .topic-art .art-draw { stroke-dasharray: 1; }
+  .art-slice { transform: translate(10px, -14px); }
+  .art-run :is(.art-pop, .art-draw, .art-slice, .art-drop, .art-stamp, .art-grow, .art-steps, .art-rain, .art-open, .art-floor, .art-swap-a, .art-swap-b, .art-join-a, .art-join-b) {
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1);
+    animation-fill-mode: both;
+  }
+  .art-run .art-pop { animation-name: art-pop; transform-box: view-box; }
+  .art-run .art-draw { animation-name: engrave; animation-duration: 0.8s; }
+  .art-run .art-slice { animation-name: art-slice; }
+  .art-run .art-drop { animation-name: art-drop; animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1.3); }
+  .art-run .art-stamp { animation-name: art-stamp; animation-duration: 0.35s; }
+  .art-run .art-grow { animation-name: art-grow; }
+  .art-run .art-steps { animation-name: art-steps; animation-duration: 1.6s; animation-timing-function: linear; }
+  .art-run .art-rain { animation-name: art-rain; animation-duration: 0.7s; animation-iteration-count: 4; animation-timing-function: linear; }
+  .art-run .art-open { animation-name: art-open; }
+  .art-run .art-floor { animation-name: art-floor; }
+  .art-run .art-swap-a { animation: art-swap 1.4s cubic-bezier(0.5, 0, 0.2, 1) both; offset-path: none; }
+  .art-run .art-swap-b { animation: art-swap-back 1.4s cubic-bezier(0.5, 0, 0.2, 1) both; }
+  .art-run .art-join-a { animation-name: art-join-a; animation-duration: 0.9s; }
+  .art-run .art-join-b { animation-name: art-join-b; animation-duration: 0.9s; }
+  @keyframes art-pop { from { transform: scale(0); } 70% { transform: scale(1.12); } }
+  @keyframes art-slice { from { transform: none; } }
+  @keyframes art-drop { from { transform: translateY(-90px); opacity: 0; } 40% { opacity: 1; } }
+  @keyframes art-stamp { from { transform: scale(2.2); opacity: 0; } }
+  @keyframes art-grow { from { transform: scaleY(0); } }
+  @keyframes art-steps {
+    from { transform: translate(-112px, -72px); }
+    20% { transform: translate(-84px, -72px); }
+    25% { transform: translate(-84px, -54px); }
+    45% { transform: translate(-56px, -54px); }
+    50% { transform: translate(-56px, -36px); }
+    70% { transform: translate(-28px, -36px); }
+    75% { transform: translate(-28px, -18px); }
+    95% { transform: translate(0, -18px); }
+  }
+  @keyframes art-rain { from { transform: translateY(-16px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(22px); opacity: 0; } }
+  @keyframes art-open { from { transform: scale(0.12, 1.1); } }
+  @keyframes art-floor { from { transform: translateY(26px); opacity: 0; } }
+  @keyframes art-swap { from { transform: translate(76px, 0); } 50% { transform: translate(38px, 44px); } }
+  @keyframes art-swap-back { from { transform: translate(-76px, 0); } 50% { transform: translate(-38px, -44px); } }
+  @keyframes art-join-a { from { transform: translateX(-34px); } 75% { transform: translateX(3px); } }
+  @keyframes art-join-b { from { transform: translateX(34px); } 75% { transform: translateX(-3px); } }
+
+  .prose-article {
+    @apply max-w-[68ch] text-[1.0625rem] leading-[1.7];
+  }
+  .prose-article h2 {
+    @apply mt-12 mb-3 scroll-mt-24 text-2xl font-bold leading-tight sm:text-[1.75rem];
+  }
+  .prose-article h3 {
+    @apply mt-8 mb-2 scroll-mt-24 text-xl font-bold leading-snug;
+  }
+  .prose-article p {
+    @apply mb-5;
+  }
+  .prose-article ul, .prose-article ol {
+    @apply mb-5 ml-5 list-disc space-y-2;
+  }
+  .prose-article ol {
+    @apply list-decimal;
+  }
+  .prose-article a {
+    @apply font-semibold text-link underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .prose-article blockquote {
+    @apply my-6 bg-tint p-5;
+  }
+  .prose-article table {
+    @apply mb-6 block w-full overflow-x-auto text-left text-base tabular-nums;
+  }
+  .prose-article th, .prose-article td {
+    @apply border-b border-rule py-2.5 pr-6;
+  }
+  .prose-article img {
+    @apply my-6 h-auto max-w-full rounded;
+  }
+}
+
+@media print {
+  .card-surface {
+    break-inside: avoid;
+  }
+  [data-reveal][data-hidden] {
+    opacity: 1;
+    translate: none;
+  }
+}

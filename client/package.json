@@ -1,0 +1,45 @@
+{
+  "name": "rupeeuncle-client",
+  "version": "1.0.0",
+  "description": "RupeeUncle - Frontend (React + TypeScript + Vite)",
+  "type": "module",
+  "scripts": {
+    "notes": "node scripts/index-notes.mjs",
+    "predev": "npm run notes",
+    "dev": "vite",
+    "pretest": "npm run notes",
+    "test": "node --test scripts/calculators.test.mjs",
+    "prebuild": "npm run notes",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/prerender.tsx --outDir .ssr && node scripts/prerender.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.95.0",
+    "motion": "^15.0.3",
+    "papaparse": "^5.7.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
+    "three": "^0.188.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
