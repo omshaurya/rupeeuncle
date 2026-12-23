@@ -23,6 +23,17 @@ const CALC_LINKS_2 = [
   { label: "Break-Even", to: "/calculators/break-even-calculator" },
 ];
 
+const GUIDE_LINKS = [
+  { label: "How to Start Investing", to: "/blog/how-to-start-investing" },
+  { label: "How to Make a Budget", to: "/blog/how-to-make-a-budget" },
+  { label: "How a SIP Works", to: "/blog/how-a-sip-works" },
+  { label: "How Income Tax Works", to: "/blog/how-income-tax-works" },
+  { label: "What Is a Credit Score?", to: "/blog/what-is-a-credit-score" },
+  { label: "How Home Loans Work", to: "/blog/how-home-loans-work" },
+  { label: "Health Insurance", to: "/blog/how-health-insurance-works" },
+  { label: "Spot Financial Fraud", to: "/blog/how-to-spot-financial-fraud" },
+];
+
 const LEGAL_LINKS = [
   { label: "Blog", to: "/blog" },
   { label: "About Us", to: "/about-us" },
@@ -38,14 +49,15 @@ const LEGAL_LINKS = [
 const COLUMNS = [
   { title: "Popular", links: CALC_LINKS_1 },
   { title: "More calculators", links: CALC_LINKS_2 },
+  { title: "From the blog", links: GUIDE_LINKS },
   { title: "RupeeUncle", links: LEGAL_LINKS },
 ];
 
 export default function Footer() {
   return (
     <footer className="mt-24 border-t border-rule bg-tint print:hidden">
-      <div className="wrap grid gap-x-8 gap-y-12 py-14 sm:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <div className="sm:col-span-3 lg:col-span-1">
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-12 py-14 md:grid-cols-4 md:gap-x-8 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr_1fr]">
+        <div className="col-span-2 md:col-span-4 lg:col-span-1">
           <Link to="/" aria-label="RupeeUncle home" className="inline-block"><Logo /></Link>
           <p className="mt-4 max-w-sm text-muted">
             Free calculators for Indian households and businesses. Your amounts stay in your browser unless you share a link.
