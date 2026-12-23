@@ -31,10 +31,8 @@ export default function PrivacyPolicyPage() {
         <li>
           <strong>Contact form submissions:</strong> if you use our Contact Us page, we
           receive your name, email, phone number and message by email so we can respond to
-          you. Our website host, Vercel, or{" "}
-          <a href="https://formsubmit.co" target="_blank" rel="noopener noreferrer">FormSubmit</a>, an
-          outside service that may keep a copy for a limited time, passes the message to our Gmail
-          inbox, where we keep it. We do not keep a copy in a database of our own.
+          you. Our website host, Vercel, passes the message to our Gmail inbox, where we
+          keep it. We do not keep a copy in a database of our own.
         </li>
       </ul>
 

@@ -90,10 +90,10 @@ test("The visitor is told when the email did not go out", async () => {
   rejectMail = false;
 });
 
-test("The page is told when the mail settings are missing", async () => {
+test("The visitor is told when the mail settings are missing", async () => {
   const { SMTP_PASS } = process.env;
   delete process.env.SMTP_PASS;
-  assert.equal((await send(good)).status, 501);
+  assert.equal((await send(good)).status, 503);
   process.env.SMTP_PASS = SMTP_PASS;
 });
 

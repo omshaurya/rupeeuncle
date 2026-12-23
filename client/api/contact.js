@@ -50,6 +50,7 @@ function fromThisSite(req) {
 
 function getTransporter() {
   const { SMTP_USER, SMTP_PASS, SMTP_HOST = "smtp.gmail.com", SMTP_PORT = "465" } = process.env;
+  if (!SMTP_USER?.trim() || !SMTP_PASS?.trim()) throw new Error("SMTP_USER and SMTP_PASS are not set");
   return nodemailer.createTransport({
     host: SMTP_HOST,
     port: Number(SMTP_PORT),
@@ -78,10 +79,6 @@ export default async function handler(req, res) {
   }
   const { form, error } = readForm(body);
   if (error) return res.status(400).json({ message: error });
-  // The page sends the message through FormSubmit when it gets this answer.
-  if (!process.env.SMTP_USER?.trim() || !process.env.SMTP_PASS?.trim()) {
-    return res.status(501).json({ message: "The contact form isn’t set up yet." });
-  }
   // Only bots fill in the hidden field. They get the usual answer, so they learn nothing.
   if (text(body.trap)) return res.status(201).json({ message: "Message sent." });
   if (tooMany(req.headers["x-real-ip"] ?? "unknown")) {

@@ -4,12 +4,12 @@
 
 The website is built entirely from the files in `client`. There is no database or admin area. Contact form messages are emailed by one small function, `client/api/contact.js`, which Vercel runs at `/api/contact`.
 
-1. Set up the contact form. Until this is done, messages go through [FormSubmit](https://formsubmit.co) to the address in `client/src/config.ts`. In the Google Account that should send the messages, turn on 2-Step Verification and create an [app password](https://myaccount.google.com/apppasswords). In Vercel, open the website's project, then Settings, then Environment Variables. Add these for Production and Preview:
+1. Set up the contact form. Without these settings, the form can’t send anything. In the Google Account that should send the messages, turn on 2-Step Verification and create an [app password](https://myaccount.google.com/apppasswords). In Vercel, open the website's project, then Settings, then Environment Variables. Add these for Production and Preview:
    - `SMTP_USER`: the Gmail address.
    - `SMTP_PASS`: the app password. Don't put it in the code.
    - `CONTACT_RECEIVER_EMAIL`: only if messages should go to a different address.
 2. Deploy `client`. Use Node 22.18 or newer. `VITE_API_URL` can go.
-3. Send a message through the contact form on the live site and check that it arrives. If it doesn't, look for "Contact message not sent" in the project's logs on Vercel. Changing the Google password cancels app passwords, so make a new one afterwards. The old `server` project on Vercel is no longer used. Once messages arrive this way, delete `client/src/config.ts`, `sendWithFormSubmit` in `client/src/utils/sendMessage.ts` and the FormSubmit line in the privacy policy.
+3. Send a message through the contact form on the live site and check that it arrives. If it doesn't, look for "Contact message not sent" in the project's logs on Vercel. Changing the Google password cancels app passwords, so make a new one afterwards. The old `server` project on Vercel is no longer used.
 4. Check [robots.txt](https://www.rupeeuncle.com/robots.txt) and [sitemap.xml](https://www.rupeeuncle.com/sitemap.xml). A made-up address should return HTTP 404.
 5. Paste a few page addresses into the [Facebook sharing debugger](https://developers.facebook.com/tools/debug/) and the [LinkedIn post inspector](https://www.linkedin.com/post-inspector/). They refresh old previews. The images are drawn by `client/src/previewCard.tsx` during the build.
 6. Keep `client/public/googledd32ff1983e4b274.html`. It proves to Google that the site is yours. Submit `https://www.rupeeuncle.com/sitemap.xml` to the verified property in [Google Search Console](https://search.google.com/search-console).
