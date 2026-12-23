@@ -2,11 +2,14 @@
 
 ## Release
 
-The website is built entirely from the files in `client`. There is no server, database or admin area. [FormSubmit](https://formsubmit.co) delivers contact form messages to the address in `client/src/config.ts`.
+The website is built entirely from the files in `client`. There is no database or admin area. Contact form messages are emailed by one small function, `client/api/contact.js`, which Vercel runs at `/api/contact`.
 
-1. Deploy `client`. Use Node 22.18 or newer. No environment variables are needed, so `VITE_API_URL` can go.
-2. Send one message through the contact form on the live site. FormSubmit emails the inbox a link to confirm the form. Press it, then send another message and check that it arrives. The form can't deliver until this is done, and moving to another address on the web may need a new confirmation.
-3. FormSubmit then emails a random name for the inbox. Put it in `client/src/config.ts` in place of the address and deploy again, so the address isn't visible in the page's code. After that, the old `server` project on Vercel can be switched off.
+1. Before deploying, set up the contact form. In the Google Account that should send the messages, turn on 2-Step Verification and create an [app password](https://myaccount.google.com/apppasswords). In Vercel, open the website's project, then Settings, then Environment Variables. Add these for Production and Preview:
+   - `SMTP_USER`: the Gmail address.
+   - `SMTP_PASS`: the app password. Don't put it in the code.
+   - `CONTACT_RECEIVER_EMAIL`: only if messages should go to a different address.
+2. Deploy `client`. Use Node 22.18 or newer. `VITE_API_URL` can go.
+3. Send a message through the contact form on the live site and check that it arrives. If it doesn't, look for "Contact message not sent" in the project's logs on Vercel. Changing the Google password cancels app passwords, so make a new one afterwards. The old `server` project on Vercel is no longer used.
 4. Check [robots.txt](https://www.rupeeuncle.com/robots.txt) and [sitemap.xml](https://www.rupeeuncle.com/sitemap.xml). A made-up address should return HTTP 404.
 5. Paste a few page addresses into the [Facebook sharing debugger](https://developers.facebook.com/tools/debug/) and the [LinkedIn post inspector](https://www.linkedin.com/post-inspector/). They refresh old previews. The images are drawn by `client/src/previewCard.tsx` during the build.
 6. Submit `https://www.rupeeuncle.com/sitemap.xml` to the verified property in [Google Search Console](https://search.google.com/search-console).

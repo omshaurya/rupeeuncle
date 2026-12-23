@@ -186,7 +186,7 @@ export default function ContactUsPage() {
                 <button type="submit" disabled={status === "sending"} className="btn-primary min-h-14 w-full px-10 text-lg sm:w-auto">
                   {status === "sending" ? "Sending…" : "Submit"}
                 </button>
-                <p role="status" className="mt-3 text-muted">{slow && "Still sending. This can take up to a minute, so please keep this page open."}</p>
+                <p role="status" className="mt-3 text-muted">{slow && "Still sending. Please keep this page open."}</p>
               </div>
             </form>
           )}

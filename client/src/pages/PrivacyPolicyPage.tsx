@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
       title="Privacy Policy"
       description="What RupeeUncle collects, what stays in your browser, how contact messages reach us, and how to have your details deleted."
       canonicalPath="/privacy-policy"
-      lastUpdated="23 December 2026"
+      lastUpdated="24 December 2026"
     >
       <p>
         RupeeUncle ("we", "us", "our") provides free financial calculators, articles, and
@@ -31,10 +31,8 @@ export default function PrivacyPolicyPage() {
         <li>
           <strong>Contact form submissions:</strong> if you use our Contact Us page, we
           receive your name, email, phone number and message by email so we can respond to
-          you. The form is delivered by{" "}
-          <a href="https://formsubmit.co" target="_blank" rel="noopener noreferrer">FormSubmit</a>, an
-          outside service that handles your message on its way to us and may keep a copy for a
-          limited time. We do not keep a copy in a database of our own.
+          you. Our website host, Vercel, passes the message to our Gmail inbox, where we
+          keep it. We do not keep a copy in a database of our own.
         </li>
       </ul>
 
@@ -68,7 +66,7 @@ export default function PrivacyPolicyPage() {
 
       <h2 id="data-security">Data Security</h2>
       <p>
-        Contact form messages leave your browser over an encrypted connection to FormSubmit,
+        Contact form messages leave your browser over an encrypted connection to our website,
         which forwards them to our email inbox. We do not sell or share
         your personal information with third parties for their own marketing purposes.
       </p>
