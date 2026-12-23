@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import CalculatorRow from "../components/calculators/CalculatorRow";
 import PageBand from "../components/ui/PageBand";
 import { CALCULATOR_COUNT, CATEGORIES } from "../data/categories";
+import { BreadcrumbData, ListData } from "../components/JsonLd";
 import { useSeo } from "../hooks/useSeo";
 
 export default function CalculatorsListPage() {
@@ -10,7 +11,7 @@ export default function CalculatorsListPage() {
   const active = category ?? searchParams.get("category");
   const current = CATEGORIES.find(c => c.slug === active);
 
-  const heading = current ? current.name + " Calculators" : "All Financial Calculators";
+  const heading = current ? (current.slug === "loans" ? "Loan" : current.name) + " Calculators" : "All Financial Calculators";
   const intro = current
     ? `Explore ${current.calculators.length} free calculators. ${current.blurb}`
     : `Compare ${CALCULATOR_COUNT} free tools for investments, loans, banking, tax, personal finance, insurance and business in India.`;
@@ -23,8 +24,13 @@ export default function CalculatorsListPage() {
 
   const tab = "flex min-h-11 items-center whitespace-nowrap rounded px-4 font-semibold";
 
+  const path = current ? "/calculators/category/" + current.slug : "/calculators";
   return (
     <>
+      {(current || !active) && <>
+        <ListData name={heading} path={path} items={(current ? [current] : CATEGORIES).flatMap(({ calculators }) => calculators.map(({ name, slug }): [string, string] => [name, "/calculators/" + slug]))} />
+        <BreadcrumbData items={[["Calculators", "/calculators"], ...(current ? [[current.name, path] as [string, string]] : [])]} />
+      </>}
       <PageBand title={heading} intro={intro} category={current?.slug} trail={[{ label: "Home", to: "/" }, ...(current ? [{ label: "Calculators", to: "/calculators" }] : [])]} />
       <div className="wrap">
         <nav aria-label="Calculator categories" className="-mx-5 flex gap-1 overflow-x-auto px-5 py-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">

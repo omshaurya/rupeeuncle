@@ -4,8 +4,13 @@ import TopicArt from "../components/blog/TopicArt";
 import PageBand from "../components/ui/PageBand";
 import { posts } from "../data/blogPosts/posts";
 import { TOPICS } from "../data/blogPosts/topics";
+import { BreadcrumbData, ListData } from "../components/JsonLd";
 import { useSeo } from "../hooks/useSeo";
 
+// Search titles for topics where "… Explained" reads badly.
+const SEARCH_TITLES: Record<string, string> = {
+  economy: "The Indian Economy Explained", tips: "Money Tips and Checklists", books: "Finance Book Summaries",
+};
 // Addresses used by the earlier version of the blog.
 const OLD_NAMES: Record<string, string> = { "mutual-funds": "funds", taxation: "tax", "personal-finance": "money-basics" };
 
@@ -21,7 +26,7 @@ export default function BlogListPage() {
     ? `${current.blurb} In-depth, with worked numbers in rupees and a story in each one.`
     : `${posts.length} guides, from how a bank works to shares, insurance and tax. Each has a comparison from daily life and worked numbers. Book summaries too.`;
   useSeo({
-    title: current ? `${current.name} Explained` : "Finance Explained: Guides, Tips and Book Summaries",
+    title: current ? SEARCH_TITLES[current.slug] ?? `${current.name} Explained` : "Finance Explained: Guides, Tips and Book Summaries",
     description: current ? `${current.blurb} ${posts.filter(post => post.category.slug === current.slug).length} in-depth guides for India, with worked numbers in rupees.` : intro,
     canonicalPath: current ? "/blog/topic/" + current.slug : "/blog",
     noindex: !!active && !current,
@@ -30,8 +35,13 @@ export default function BlogListPage() {
   const tab = "flex min-h-11 items-center whitespace-nowrap rounded px-4 font-semibold transition-colors";
   const on = "bg-ink text-paper";
 
+  const path = current ? "/blog/topic/" + current.slug : "/blog";
   return (
     <>
+      {(current || !active) && <>
+        <ListData name={title} path={path} items={posts.filter(post => !current || post.category.slug === current.slug).map(post => [post.title, "/blog/" + post.slug])} />
+        <BreadcrumbData items={[["Blog", "/blog"], ...(current ? [[current.name, path] as [string, string]] : [])]} />
+      </>}
       <PageBand
         title={title}
         intro={intro}

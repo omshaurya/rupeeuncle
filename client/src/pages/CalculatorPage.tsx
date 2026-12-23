@@ -20,6 +20,18 @@ const searchTitles: Record<string, string> = {
   "lumpsum-calculator": "Lumpsum Calculator for Mutual Fund Returns",
   "fire-calculator": "FIRE Calculator for Early Retirement in India",
   "home-loan-calculator": "Home Loan EMI Calculator with Repayment Schedule",
+  "hra-exemption-calculator": "HRA Exemption Calculator FY 2026-27",
+  "tds-calculator": "TDS on Salary Calculator FY 2026-27",
+  "nps-calculator": "NPS Calculator for Pension and Lump Sum",
+  "epf-calculator": "EPF Calculator for PF Balance at Retirement",
+  "gst-calculator": "GST Calculator to Add or Remove GST",
+  "nsc-calculator": "NSC Calculator for Interest and Maturity Value",
+  "scss-calculator": "Senior Citizens Savings Scheme (SCSS) Calculator",
+  "sukanya-samriddhi-yojana-calculator": "Sukanya Samriddhi Yojana (SSY) Calculator",
+  "kvp-calculator": "Kisan Vikas Patra (KVP) Calculator",
+  "post-office-mis-calculator": "Post Office Monthly Income Scheme (MIS) Calculator",
+  "swp-calculator": "SWP Calculator for Monthly Mutual Fund Withdrawals",
+  "xirr-calculator": "XIRR Calculator for Irregular Investments",
   "cagr-calculator": "CAGR Calculator for Annualised Investment Returns",
 };
 

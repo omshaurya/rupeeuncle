@@ -15,11 +15,11 @@ export interface CategoryMeta {
  * never silently go out of sync with the actual calculator data.
  */
 export const CATEGORY_META: CategoryMeta[] = [
-  { slug: "investment", icon: "trending-up", blurb: "SIPs, lumpsum investing, goals and returns." },
+  { slug: "investment", icon: "trending-up", blurb: "SIPs, lumpsum investing, goals, withdrawals and returns." },
   { slug: "loans", icon: "home", blurb: "EMIs, eligibility and prepayment for each type of loan." },
   { slug: "banking", icon: "piggy-bank", blurb: "Deposits, PPF, EPF, NPS and other savings schemes." },
-  { slug: "tax", icon: "receipt", blurb: "Income tax, TDS, GST and capital gains." },
+  { slug: "tax", icon: "receipt", blurb: "Income tax in both regimes, HRA, TDS, GST and capital gains." },
   { slug: "personal-finance", icon: "target", blurb: "Budgets, emergency funds, net worth and clearing debt." },
-  { slug: "insurance", icon: "shield-check", blurb: "How much life and health cover to buy." },
-  { slug: "business", icon: "briefcase", blurb: "Break-even, ROI, margins and valuation." },
+  { slug: "insurance", icon: "shield-check", blurb: "How much life and health cover to buy, and how to compare premiums." },
+  { slug: "business", icon: "briefcase", blurb: "Break-even point, ROI, profit margins and what a business is worth." },
 ];

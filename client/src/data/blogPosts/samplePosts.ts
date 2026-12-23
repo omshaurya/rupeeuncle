@@ -75,7 +75,7 @@ export const sipVsLumpsumPost: BlogPost = {
 };
 
 export const newVsOldRegimePost: BlogPost = {
-  title: "New vs Old Tax Regime: How to Actually Decide for FY 2025-26",
+  title: "New vs Old Tax Regime: How to Actually Decide for FY 2026-27",
   slug: "new-vs-old-tax-regime-fy-2025-26",
   excerpt:
     "The new tax regime is now the default — but that doesn't mean it's automatically better for you. Here's how to work out which regime actually saves you more.",
@@ -84,7 +84,7 @@ export const newVsOldRegimePost: BlogPost = {
 
 <h2 id="the-core-tradeoff">The Core Trade-off</h2>
 <p>The new regime offers lower slab rates but strips away most deductions and exemptions — no HRA exemption, no Section 80C, no home loan interest deduction for a self-occupied property under Section 24(b), among others. The old regime keeps higher slab rates but lets you reduce your taxable income substantially if you have the right mix of investments, insurance, and housing costs.</p>
-<p>Check the <a href="https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1">Income Tax Department’s guide for salaried individuals</a> for the applicable slabs and rebates. The figures here cover ordinary salary income for resident individuals in FY 2025–26.</p>
+<p>Check the <a href="https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1">Income Tax Department’s guide for salaried individuals</a> for the applicable slabs and rebates. The figures here cover ordinary salary income for resident individuals in FY 2026–27. The rates are the same as in FY 2025–26.</p>
 
 <h2 id="who-the-new-regime-favors">Who the New Regime Tends to Favor</h2>
 <p>If you don't have a home loan, don't invest heavily in tax-saving instruments like PPF or ELSS, and don't pay substantial rent that would qualify for HRA exemption, the new regime is usually the better deal. Its lower slabs and higher tax-free threshold (income up to ₹12.75 lakh is effectively tax-free for salaried individuals after the standard deduction and Section 87A rebate) often beat what the old regime would offer once you've stripped away deductions you're not actually claiming.</p>
