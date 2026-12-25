@@ -6,7 +6,7 @@ export default function PrivacyPolicyPage() {
       title="Privacy Policy"
       description="What RupeeUncle collects, what stays in your browser, how contact messages reach us, and how to have your details deleted."
       canonicalPath="/privacy-policy"
-      lastUpdated="24 December 2026"
+      lastUpdated="25 December 2026"
     >
       <p>
         RupeeUncle ("we", "us", "our") provides free financial calculators, articles, and
@@ -38,9 +38,9 @@ export default function PrivacyPolicyPage() {
 
       <h2 id="cookies-and-analytics">Cookies and Analytics</h2>
       <p>
-        We may use cookies and similar technologies for basic site analytics (to understand
-        which calculators and articles are most useful) and to serve advertisements through
-        Google AdSense. See our <a href="/cookie-policy">Cookie Policy</a> for details on
+        We use Google Analytics, which sets cookies, to understand which calculators and
+        articles are most useful. It isn’t sent the amounts you enter. We may also use cookies
+        to serve advertisements through Google AdSense. See our <a href="/cookie-policy">Cookie Policy</a> for details on
         what's used and how to control it.
       </p>
 

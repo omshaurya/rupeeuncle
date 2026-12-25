@@ -1,4 +1,6 @@
 import type { FormulaFn } from "../../types/calculator";
+import { formatINR } from "../../utils/formatters";
+import { firstWhere } from "./loanMath";
 
 /**
  * Brokerage & Trading Charges Calculator — Equity Delivery and Intraday.
@@ -12,54 +14,47 @@ import type { FormulaFn } from "../../types/calculator";
  *   Stamp Duty   = 0.003% × Buy Value
  *   No DP charges (no delivery into demat account)
  * BOTH:
- *   Transaction  = 0.00345% × Turnover (NSE rate)
+ *   Transaction  = 0.00307% × Turnover (NSE rate)
  *   SEBI Charges = 0.0001% × Turnover (₹10 per crore)
- *   GST          = 18% × (Brokerage + Transaction Charges) — NOT charged on STT/SEBI/stamp duty
- *
- * VERIFICATION NOTE: initially attempted to verify against Angel One's published worked
- * example assuming it was a delivery trade — the numbers didn't match. Investigating the
- * implied STT rate (0.0167% of turnover) revealed their example was actually INTRADAY
- * (0.025% × sell value only = ₹24.50 on a ₹98,000 sell leg, which matches their stated STT
- * exactly). SEBI charges also matched exactly (₹0.15) in both interpretations since that
- * component doesn't depend on the trade type. Re-verifying against the correct trade type
- * is what caught this — assuming the wrong trade type would have produced a "verified"
- * formula that was actually checked against the wrong scenario.
- *
- * After correcting for trade type: STT matched exactly (₹24.50) and SEBI charges matched
- * exactly (₹0.15). Transaction charges were close but not exact (computed ₹5.07 vs their
- * stated ₹4.77) and stamp duty had a larger gap (computed ₹1.47 vs their stated ₹4.41) —
- * stamp duty is set by STATE governments and varies, so their example likely used a
- * different state's rate than the 0.003%/0.015% reference rates used here. Both gaps are
- * disclosed rather than hidden; treat this calculator's stamp duty output as a
- * reference-rate estimate, not your exact state's figure.
+ *   GST          = 18% × (Brokerage + Transaction + SEBI Charges), NOT charged on STT/stamp duty
+ * BROKERAGE:
+ *   Discount broker    = nothing on delivery; 0.03% or ₹20 per order, whichever is lower, on intraday
+ *   Traditional broker = 0.3% on both sides
  */
 export const brokerageFormula: FormulaFn = (inputs) => {
   const buyPrice = inputs.buyPrice ?? 0;
   const sellPrice = inputs.sellPrice ?? 0;
   const quantity = inputs.quantity ?? 0;
-  const brokerageType = inputs.brokerageType ?? 0; // 0 = zero brokerage (Zerodha/Angel/Groww-style), 1 = traditional 0.3%
+  const brokerageType = inputs.brokerageType ?? 0; // 0 = discount broker, 1 = traditional 0.3%
   const tradeType = inputs.tradeType ?? 0; // 0 = delivery, 1 = intraday
-  const dpChargePerScrip = inputs.dpChargePerScrip ?? 15.93;
+  const dpChargePerScrip = inputs.dpChargePerScrip ?? 15.34;
 
   const buyValue = buyPrice * quantity;
-  const sellValue = sellPrice * quantity;
-  const turnover = buyValue + sellValue;
   const isIntraday = tradeType === 1;
-
-  const brokerage = brokerageType === 1 ? turnover * 0.003 : 0;
-  const stt = isIntraday ? sellValue * 0.00025 : turnover * 0.001;
-  const transactionCharges = turnover * 0.0000345;
-  const sebiCharges = turnover * 0.000001;
-  const stampDuty = isIntraday ? buyValue * 0.00003 : buyValue * 0.00015;
-  const gst = (brokerage + transactionCharges) * 0.18;
   const dpCharges = isIntraday ? 0 : dpChargePerScrip; // no delivery into demat for intraday
+  const orderBrokerage = (value: number) =>
+    brokerageType === 1 ? value * 0.003 : isIntraday ? Math.min(20, value * 0.0003) : 0;
 
-  const totalCharges = brokerage + stt + transactionCharges + sebiCharges + stampDuty + gst + dpCharges;
+  const chargesAt = (price: number) => {
+    const sellValue = price * quantity;
+    const turnover = buyValue + sellValue;
+    const brokerage = orderBrokerage(buyValue) + orderBrokerage(sellValue);
+    const stt = isIntraday ? sellValue * 0.00025 : turnover * 0.001;
+    const transactionCharges = turnover * 0.0000307;
+    const sebiCharges = turnover * 0.000001;
+    const stampDuty = isIntraday ? buyValue * 0.00003 : buyValue * 0.00015;
+    const gst = (brokerage + transactionCharges + sebiCharges) * 0.18;
+    const total = brokerage + stt + transactionCharges + sebiCharges + stampDuty + gst + dpCharges;
+    return { sellValue, turnover, brokerage, stt, transactionCharges, sebiCharges, stampDuty, gst, total };
+  };
+  const { sellValue, turnover, brokerage, stt, transactionCharges, sebiCharges, stampDuty, gst, total: totalCharges } = chargesAt(sellPrice);
   const grossPnl = sellValue - buyValue;
   const netPnl = grossPnl - totalCharges;
 
-  // Breakeven sell price: the price per share at which netPnl = 0, holding charges roughly constant
-  const breakEvenSellPrice = quantity > 0 ? (buyValue + totalCharges) / quantity : 0;
+  // Charges depend on the sell price too, so search for the price that leaves exactly zero.
+  const breakEvenSellPrice = quantity > 0
+    ? firstWhere(buyPrice, buyPrice * 1.1 + 100, price => price * quantity - buyValue >= chargesAt(price).total)
+    : 0;
 
   const pieData = [
     { name: "Brokerage", value: Math.round(brokerage) },
@@ -71,7 +66,7 @@ export const brokerageFormula: FormulaFn = (inputs) => {
 
   const insights: string[] = [
     `Total charges for this ${isIntraday ? "intraday" : "delivery"} trade: ₹${totalCharges.toFixed(2)} (${((totalCharges / turnover) * 100).toFixed(3)}% of turnover).`,
-    `Gross P&L: ₹${grossPnl.toFixed(2)} | Net P&L after all charges: ₹${netPnl.toFixed(2)}.`,
+    `Gross P&L: ${formatINR(grossPnl, { decimals: 2 })} | Net P&L after all charges: ${formatINR(netPnl, { decimals: 2 })}.`,
     `You need to sell at ₹${breakEvenSellPrice.toFixed(2)} per share just to cover your costs (breakeven price).`,
     "STT, SEBI charges, and stamp duty are government-mandated and cannot be reduced regardless of broker. Brokerage is the only negotiable/avoidable component.",
   ];

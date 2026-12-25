@@ -54,12 +54,13 @@ export const fireFormula: FormulaFn = (inputs) => {
 
   // Year-wise projection assuming the required SIP is invested consistently
   const yearlyData: YearlyRow[] = [];
-  let balance = existingCorpus;
+  let sipBalance = 0;
   let totalInvested = existingCorpus;
   for (let month = 1; month <= totalMonths; month++) {
-    balance = (balance + requiredMonthlySip) * (1 + monthlyRate);
+    sipBalance = (sipBalance + requiredMonthlySip) * (1 + monthlyRate);
     totalInvested += requiredMonthlySip;
     if (month % 12 === 0 || month === totalMonths) {
+      const balance = sipBalance + existingCorpus * Math.pow(1 + expectedReturnRate / 100, month / 12);
       yearlyData.push({
         year: Math.ceil(month / 12),
         invested: Math.round(totalInvested),
@@ -79,7 +80,9 @@ export const fireFormula: FormulaFn = (inputs) => {
 
   const insights: string[] = [
     `Your ${fireTypeLabel} number at age ${targetFireAge} is ₹${Math.round(fireNumber).toLocaleString("en-IN")} (${fireMultiplier}× your inflation-adjusted annual expenses).`,
-    `To reach this in ${yearsToFire} years, you'd need to invest approximately ₹${Math.round(requiredMonthlySip).toLocaleString("en-IN")} per month at an assumed ${expectedReturnRate}% annual return.`,
+    yearsToFire === 0
+      ? "Your target age is not later than your current age, so there is no time left to invest. Choose a later age to see a monthly amount."
+      : `To reach this in ${yearsToFire} years, you'd need to invest approximately ₹${Math.round(requiredMonthlySip).toLocaleString("en-IN")} per month at an assumed ${expectedReturnRate}% annual return.`,
     "The standard 25x rule (4% withdrawal rate) was developed using US market data. Given India's historically higher inflation, many Indian financial advisors recommend a more conservative 28-33x multiplier for added safety.",
   ];
 

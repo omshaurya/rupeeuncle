@@ -34,12 +34,13 @@ export const goalPlanningFormula: FormulaFn = (inputs) => {
   }
 
   const yearlyData: YearlyRow[] = [];
-  let balance = existingSavings;
+  let sipBalance = 0;
   let totalInvested = existingSavings;
   for (let month = 1; month <= totalMonths; month++) {
-    balance = (balance + requiredMonthlySip) * (1 + monthlyRate);
+    sipBalance = (sipBalance + requiredMonthlySip) * (1 + monthlyRate);
     totalInvested += requiredMonthlySip;
     if (month % 12 === 0 || month === totalMonths) {
+      const balance = sipBalance + existingSavings * Math.pow(1 + expectedReturnRate / 100, month / 12);
       yearlyData.push({
         year: Math.ceil(month / 12),
         invested: Math.round(totalInvested),

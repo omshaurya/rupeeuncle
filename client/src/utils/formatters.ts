@@ -25,20 +25,23 @@ export function formatNumberIN(value: number, decimals = 0): string {
 /** Compact form for chart axes: ₹12.3L, ₹1.2Cr, etc. */
 export function formatCompactINR(value: number): string {
   const abs = Math.abs(value);
+  const symbol = value < 0 ? "-₹" : "₹";
   const trim = (n: number, digits: number) => String(Number(n.toFixed(digits)));
-  if (abs >= 1_00_00_000) return `₹${trim(value / 1_00_00_000, 2)}Cr`;
-  if (abs >= 1_00_000) return `₹${trim(value / 1_00_000, 2)}L`;
-  if (abs >= 1_000) return `₹${trim(value / 1_000, 1)}K`;
-  return `₹${value.toFixed(0)}`;
+  if (abs >= 1_00_00_000) return `${symbol}${trim(abs / 1_00_00_000, 2)}Cr`;
+  if (abs >= 1_00_000) return `${symbol}${trim(abs / 1_00_000, 2)}L`;
+  if (abs >= 1_000) return `${symbol}${trim(abs / 1_000, 1)}K`;
+  return `${symbol}${abs.toFixed(0)}`;
 }
 
 export function formatResult(key: string, value: number, unit?: string) {
   if (!Number.isFinite(value)) return "Unavailable";
   if (key === "totalMonths" && value === -1) return "Over 50 years";
   if (key === "breakEvenMonths" && value === -1) return "Never";
+  if ((key === "breakEvenUnits" || key === "breakEvenRevenue") && value === -1) return "Never";
+  if (key === "xirrPercent" && value < -100) return "Unavailable";
   if (key === "breakEvenYear") return value === -1 ? "Not in this period" : `Year ${Math.round(value)}`;
   if (key === "cheaperRegime") return ["Same tax", "New regime", "Old regime"][Math.round(value)] ?? "";
-  if (key === "averagePrice") return formatINR(value, { decimals: 2 });
+  if (["averagePrice", "breakEvenSellPrice", "totalCharges", "netPnl"].includes(key)) return formatINR(value, { decimals: 2 });
   if (key === "totalPaid" && value === -1) return "Unavailable";
   if (key === "totalInterestPaid" && value === -1) return "Unavailable";
   if (key === "monthsUntilDepleted" && value === -1) return "Lasts the full period";

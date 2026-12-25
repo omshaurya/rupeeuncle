@@ -5,18 +5,20 @@ import type { FormulaFn, YearlyRow } from "../../types/calculator";
  *
  * Both employee and employer contribute monthly based on Basic Salary + DA:
  *   - Employee contribution: 12% of (Basic + DA) → goes fully to EPF
- *   - Employer contribution: 3.67% of (Basic + DA) → goes to EPF
- *                             8.33% of (Basic + DA) → goes to EPS (pension scheme, NOT
- *                             part of this EPF corpus and earns no interest here)
+ *   - Employer contribution: 12% of (Basic + DA), split in two:
+ *       EPS (pension, not part of this corpus): 8.33% of wages up to the wage ceiling
+ *       EPF: the rest
+ * The wage ceiling is ₹25,000 a month from 17 September 2026 (S.O. 5109(E)); it was ₹15,000.
+ * Up to the ceiling the employer's EPF share is 3.67%. Above it the share is larger,
+ * because the pension part stops growing.
  *
- * Interest (8.25% p.a. for FY 2025-26) is calculated monthly on the running EPF balance
- * but credited once a year — this simulates monthly compounding, which converges to the
- * same result as annual crediting of monthly-accrued interest.
+ * Interest is worked out every month on the opening balance but added once a year, so it
+ * does not compound monthly.
  *
- * Verified against ClearTax's worked example: basic+DA = ₹14,000/month, employee
- * contribution ₹1,680 (12%), employer EPF contribution ₹514 (3.67%) — both match exactly.
  * Also assumes annual salary increments, since EPF accumulates over a full career.
  */
+const EPS_WAGE_CEILING = 25000;
+
 export const epfFormula: FormulaFn = (inputs) => {
   const currentBasicSalaryMonthly = inputs.currentBasicSalaryMonthly ?? 0;
   const annualSalaryIncrementPercent = inputs.annualSalaryIncrementPercent ?? 0;
@@ -26,13 +28,15 @@ export const epfFormula: FormulaFn = (inputs) => {
   const existingEpfBalance = inputs.existingEpfBalance ?? 0;
 
   const employeeContributionRate = 0.12;
-  const employerEpfContributionRate = 0.0367; // only this portion of employer's 12% goes to EPF
+  const employerContributionRate = 0.12;
+  const pensionRate = 0.0833;
 
   const monthlyInterestRate = epfInterestRate / 12 / 100;
   const totalYears = Math.max(0, retirementAge - currentAge);
   const totalMonths = Math.round(totalYears * 12);
 
   let balance = existingEpfBalance;
+  let interestDue = 0;
   let totalEmployeeContribution = 0;
   let totalEmployerContribution = 0;
   let currentBasicSalary = currentBasicSalaryMonthly;
@@ -46,12 +50,17 @@ export const epfFormula: FormulaFn = (inputs) => {
     }
 
     const employeeContribution = currentBasicSalary * employeeContributionRate;
-    const employerContribution = currentBasicSalary * employerEpfContributionRate;
+    const employerContribution =
+      currentBasicSalary * employerContributionRate - Math.min(currentBasicSalary, EPS_WAGE_CEILING) * pensionRate;
     const monthlyContribution = employeeContribution + employerContribution;
 
-    // Interest accrues on the balance including this month's contribution (EPFO calculates
-    // on running balance), then everything compounds forward.
-    balance = (balance + monthlyContribution) * (1 + monthlyInterestRate);
+    // A contribution starts earning in the month after it is paid.
+    interestDue += balance * monthlyInterestRate;
+    balance += monthlyContribution;
+    if (month % 12 === 0) {
+      balance += interestDue;
+      interestDue = 0;
+    }
 
     totalEmployeeContribution += employeeContribution;
     totalEmployerContribution += employerContribution;
@@ -76,11 +85,13 @@ export const epfFormula: FormulaFn = (inputs) => {
     { name: "Employee Contribution", value: Math.round(totalEmployeeContribution) },
     { name: "Employer Contribution", value: Math.round(totalEmployerContribution) },
     { name: "Interest Earned", value: Math.max(0, totalInterestEarned) },
+    { name: "Existing Balance", value: Math.round(existingEpfBalance) },
   ];
 
   const insights: string[] = [
     `At retirement (age ${retirementAge}), your EPF corpus is estimated at ₹${maturityAmount.toLocaleString("en-IN")}.`,
-    "Only 3.67% of your employer's 12% contribution goes into your EPF account — the remaining 8.33% goes to the Employees' Pension Scheme (EPS) and is not included in this corpus.",
+    "Your employer also pays 12%. Of that, 8.33% of your pay up to ₹25,000 a month (₹2,083 at most) goes to the pension scheme (EPS), which is not included here. The rest goes into your EPF.",
+    "If you are not a member of EPS, the employer’s full 12% goes into EPF and your balance will be higher than this.",
     "EPF enjoys EEE tax status: contributions (up to ₹1.5 lakh under Section 80C), interest, and withdrawal after 5 years of continuous service are all tax-free.",
   ];
 

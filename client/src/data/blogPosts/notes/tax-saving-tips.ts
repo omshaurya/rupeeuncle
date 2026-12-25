@@ -32,7 +32,7 @@ export default {
       body: [
         {
           steps: [
-            "Ask your employer to pay up to 14% of your basic salary into NPS. It is deductible in both regimes.",
+            "Ask your employer to pay up to 14% of your basic salary into NPS. It is deductible in the new regime. In the old one the limit is 10% for private-sector employees.",
             "EPF from your employer, gratuity and leave encashment at retirement keep their exemptions within limits.",
             "Interest on a home loan for a property you rent out can be set against its rent.",
           ],

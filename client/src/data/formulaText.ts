@@ -34,7 +34,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "income-tax-calculator-new-regime": {
     explanation:
-      "Tax is computed using FY 2026-27 New Regime slab rates (0% up to ₹4L, then 5/10/15/20/25% across intermediate bands, rising to 30% above ₹24L) applied to income after the ₹75,000 standard deduction. A full rebate under Section 87A brings tax to zero for taxable income up to ₹12L, plus a 4% health & education cess on the remaining tax.",
+      "Tax is computed using FY 2026-27 New Regime slab rates (0% up to ₹4L, then 5/10/15/20/25% across intermediate bands, rising to 30% above ₹24L) applied to income after the ₹75,000 standard deduction. A full rebate under Section 87A brings tax to zero for taxable income up to ₹12L. A surcharge of 10%, 15% or 25% applies above ₹50L, ₹1Cr and ₹2Cr. A 4% health & education cess is added at the end.",
     example:
       "A gross salary of ₹15,00,000 results in taxable income of ₹14,25,000 after the standard deduction, giving a total tax liability (including cess) of approximately ₹97,500.",
   },
@@ -52,9 +52,9 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "hra-exemption-calculator": {
     explanation:
-      "HRA exemption is the LEAST of: (1) actual HRA received, (2) rent paid minus 10% of basic salary, or (3) 50% of basic salary in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad, or 40% anywhere else. Whichever of these three is smallest becomes your tax-exempt HRA amount.",
+      "The exempt HRA is the lowest of three limits. Limit 1: the HRA you received. Limit 2: 50% of salary in Delhi, Mumbai, Kolkata and Chennai, and from FY 2026-27 also in Bengaluru, Hyderabad, Pune and Ahmedabad; 40% of salary anywhere else. Limit 3: rent paid minus 10% of salary. Salary here means basic pay plus dearness allowance that counts towards retirement benefits. The rest of your HRA is taxable.",
     example:
-      "On a basic salary of ₹50,000/month, HRA received of ₹25,000/month, and rent paid of ₹20,000/month in one of the 50% cities: exemption is the least of ₹3,00,000 (actual HRA), ₹1,80,000 (rent − 10% of basic), and ₹3,00,000 (50% of basic) — giving an exempt amount of ₹1,80,000 per year.",
+      "Basic salary ₹6,00,000, HRA ₹3,00,000 and rent ₹2,40,000 a year, living in Delhi. Limit 1 is ₹3,00,000. Limit 2 is 50% of ₹6,00,000, or ₹3,00,000. Limit 3 is ₹2,40,000 − ₹60,000, or ₹1,80,000. The lowest is ₹1,80,000, so that much is exempt and ₹1,20,000 is taxable.",
   },
   "lumpsum-calculator": {
     explanation:
@@ -76,7 +76,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "xirr-calculator": {
     explanation:
-      "XIRR solves for the annualized rate r such that the sum of all cash flows, each discounted by (1+r) raised to the power of (days since the first cash flow ÷ 365), equals zero. There's no algebraic solution — this uses Newton-Raphson iteration, the same method Excel's XIRR() function uses, to numerically converge on the rate.",
+      "XIRR solves for the annualized rate r such that the sum of all cash flows, each discounted by (1+r) raised to the power of (days since the first cash flow ÷ 365), equals zero. There is no direct formula, so the calculator searches for the rate that brings the sum to zero.",
     example:
       "An investment of ₹1,00,000 today that grows to ₹1,10,000 after exactly 1 year has an XIRR of exactly 10% — confirmed by checking that this rate drives the underlying equation to zero.",
   },
@@ -84,19 +84,19 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
     explanation:
       "Uses the same EMI formula as every loan calculator on this site: EMI = P × r × (1 + r)^n / [(1 + r)^n − 1]. Home loans typically offer the lowest rates among unsecured/secured retail loans since the property itself serves as collateral.",
     example:
-      "A ₹50,00,000 home loan at 8.5% annual interest over 20 years gives an EMI of approximately ₹43,391/month, with total interest of about ₹54,13,840 over the full tenure.",
+      "A ₹50,00,000 home loan at 8.5% annual interest over 20 years gives an EMI of approximately ₹43,391/month, with total interest of about ₹54,13,879 over the full tenure.",
   },
   "car-loan-calculator": {
     explanation:
       "Uses the standard EMI formula: EMI = P × r × (1 + r)^n / [(1 + r)^n − 1]. Car loans typically carry shorter maximum tenures (5-8 years) and slightly higher rates than home loans, since vehicles depreciate faster than property.",
     example:
-      "A ₹7,00,000 car loan at 9% annual interest over 5 years gives an EMI of approximately ₹14,540/month, with total interest of about ₹1,72,400 over the loan term.",
+      "A ₹7,00,000 car loan at 9% annual interest over 5 years gives an EMI of approximately ₹14,531/month, with total interest of about ₹1,71,851 over the loan term.",
   },
   "personal-loan-calculator": {
     explanation:
       "Uses the standard EMI formula: EMI = P × r × (1 + r)^n / [(1 + r)^n − 1]. Personal loans are unsecured, so rates run higher than home or car loans to compensate the lender for the added risk of no collateral.",
     example:
-      "A ₹3,00,000 personal loan at 12% annual interest over 3 years gives an EMI of approximately ₹9,964/month, with total interest of about ₹58,704 over the loan term.",
+      "A ₹3,00,000 personal loan at 12% annual interest over 3 years gives an EMI of approximately ₹9,964/month, with total interest of about ₹58,715 over the loan term.",
   },
   "education-loan-calculator": {
     explanation:
@@ -112,15 +112,15 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "epf-calculator": {
     explanation:
-      "Employee contributes 12% of basic salary + DA monthly; of the employer's matching 12%, only 3.67% goes into your EPF account (the remaining 8.33% funds the separate EPS pension scheme). Interest (8.25% for FY 2025-26) compounds monthly on the running balance.",
+      "You contribute 12% of basic salary + DA every month and your employer contributes the same. From the employer's 12%, 8.33% of pay up to ₹25,000 a month goes to the EPS pension scheme and the rest goes to your EPF. Interest is worked out every month on the opening balance and added to the account once a year.",
     example:
-      "On a basic salary of ₹30,000/month with 5% annual increments, contributing from age 28 to 60 at 8.25% interest, your EPF corpus at retirement is estimated in the crores — verified contribution-rate math against two independent published examples.",
+      "On ₹30,000 a month, you pay ₹3,600. Your employer also pays ₹3,600, of which ₹2,082.50 goes to EPS and ₹1,517.50 to EPF. So ₹5,117.50 is added to your EPF every month. With 5% yearly increments and 8.25% interest, that grows to about ₹1.81 crore from age 28 to 60.",
   },
   "nps-calculator": {
     explanation:
-      "Uses the same SIP annuity-due formula for the accumulation phase. At retirement, the corpus splits per PFRDA rules: up to 60% can be withdrawn tax-free as a lump sum, while at least 40% must purchase an annuity for a monthly pension (which is taxable).",
+      "Uses the same SIP annuity-due formula for the accumulation phase. At retirement, private-sector members can take up to 80% of the corpus as a lump sum and government employees up to 60%. The rest buys an annuity, which pays a taxable monthly pension. A lump sum above 60% of the corpus is taxed at your slab rate.",
     example:
-      "₹5,000/month invested from age 30 to 60 at an assumed 10% return builds a total corpus, of which 60% (₹within the lump-sum limit) can be withdrawn tax-free, with the remaining 40% converted to an annuity-based monthly pension.",
+      "₹5,000/month invested from age 30 to 60 at an assumed 10% return builds a corpus of about ₹1,13,96,627. Taking 60% gives a tax-free lump sum of ₹68,37,976. The other 40% at a 6% annuity rate pays about ₹22,793 a month.",
   },
   "sukanya-samriddhi-yojana-calculator": {
     explanation:
@@ -130,13 +130,13 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "savings-interest-calculator": {
     explanation:
-      "Uses quarterly compounding on a constant average balance — a simplification of how banks actually calculate interest daily on your real closing balance each day. The first ₹10,000 of interest (₹50,000 for senior citizens) is tax-exempt under Section 80TTA/80TTB.",
+      "Uses quarterly compounding on a constant average balance — a simplification of how banks actually calculate interest daily on your real closing balance each day. In the old tax regime, the first ₹10,000 of interest each year (₹50,000 for senior citizens) is tax-exempt under Section 80TTA/80TTB. The new regime has no such exemption.",
     example:
-      "An average balance of ₹1,00,000 at 3.5% annual interest for 1 year earns approximately ₹3,553 in interest, all of which falls within the ₹10,000 80TTA exemption and is therefore fully tax-free.",
+      "An average balance of ₹1,00,000 at 3.5% annual interest for 1 year earns approximately ₹3,546 in interest. In the old tax regime all of it falls within the ₹10,000 80TTA exemption.",
   },
   "gratuity-calculator": {
     explanation:
-      "Gratuity = (Last Drawn Basic + DA) × 15 × Years of Service / 26 for employers covered under the Payment of Gratuity Act (divisor is 30 for uncovered employers). Up to ₹20 lakh of gratuity is tax-exempt under Section 10(10); government employees receive their full gratuity tax-free.",
+      "Gratuity = (Last Drawn Basic + DA) × 15 × Years of Service / 26 for employers covered under the Payment of Gratuity Act (divisor is 30 for uncovered employers). Under the Act, 6 or more extra months count as a full year; outside it, only completed years count. Up to ₹20 lakh of gratuity is tax-exempt under Section 10(10); government employees receive their full gratuity tax-free.",
     example:
       "A last drawn salary of ₹50,000/month after 10 years of service gives a gratuity of approximately ₹2,88,462 — fully tax-exempt since it falls well under the ₹20 lakh limit.",
   },
@@ -162,7 +162,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
     explanation:
       "FIRE Number = (Current Annual Expenses inflated to your target year) × Multiplier (25x is standard, based on a 4% safe withdrawal rate). The required monthly SIP is then solved using the inverse of the standard SIP future-value formula.",
     example:
-      "Monthly expenses of ₹50,000 today, inflated at 6% over 25 years to retirement, then multiplied by 25x, gives a FIRE number in the crores — verified by confirming the inflation math matches a published example exactly.",
+      "Monthly expenses of ₹50,000 today, inflated at 6% for 15 years, become about ₹14.38 lakh a year. At 25x, the FIRE number is about ₹3.59 crore. Reaching it in 15 years at a 12% return takes about ₹71,245 a month.",
   },
   "emergency-fund-calculator": {
     explanation:
@@ -204,7 +204,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
     explanation:
       "Works backward from a target amount using the inverse of the standard SIP future-value formula, accounting for any existing savings already earmarked for the goal and an optional inflation adjustment on the goal itself.",
     example:
-      "A goal of ₹20,00,000 in 5 years at an assumed 12% return, with ₹2,00,000 already saved, requires a monthly SIP of approximately ₹28,174 — verified by confirming the solver's output reproduces the exact target when run forward through the standard SIP formula.",
+      "A goal of ₹20,00,000 in 5 years at an assumed 12% return, with ₹2,00,000 already saved: the savings grow to about ₹3,52,468, so a monthly SIP of approximately ₹19,973 covers the rest.",
   },
   "child-education-calculator": {
     explanation:
@@ -222,7 +222,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
     explanation:
       "Simple method: HLV = (Annual Income − Personal Expenses) × Remaining Working Years. Present-value method (more accurate): the same net income is discounted as an annuity over your remaining working years, accounting for the time value of money.",
     example:
-      "At age 35 with ₹10,00,000 annual income and retirement at 60, the simple method gives a Human Life Value of exactly ₹2.5 crore — matched against a published insurer example.",
+      "At age 35 with ₹10,00,000 annual income, ₹2,00,000 personal expenses and retirement at 60, the simple method gives ₹8,00,000 × 25 = ₹2 crore. Discounted at 6%, it is about ₹1.02 crore.",
   },
   "break-even-calculator": {
     explanation:
@@ -262,9 +262,9 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "gold-loan-calculator": {
     explanation:
-      "Loan Amount = Gold Value × LTV%, where LTV follows RBI's tiered structure effective April 2026 (85% for loans up to ₹2.5L, 80% for ₹2.5-5L, 75% above ₹5L). The resulting loan's EMI uses the same standard EMI formula as every other loan calculator.",
+      "Loan Amount = Gold Value × LTV%, where LTV follows RBI's tiered structure effective April 2026 (85% for loans up to ₹2.5L, 80% for ₹2.5-5L, 75% above ₹5L). You get the largest loan that any of the three tiers allows. The EMI uses the same standard EMI formula as every other loan calculator.",
     example:
-      "50 grams of 22-karat gold at ₹9,500/gram (24K reference rate) is valued at approximately ₹1,74,167, qualifying for an 85% LTV tier and an eligible loan amount of roughly ₹1,48,000.",
+      "50 grams of 22-karat gold at ₹13,000/gram (24K reference rate) is worth about ₹5,95,833. The 80% tier allows ₹4,76,667, which is within its ₹5 lakh limit, so that is the eligible loan.",
   },
   "business-loan-calculator": {
     explanation:
@@ -276,7 +276,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
     explanation:
       "Simulates standard EMI amortization with an additional one-time or recurring prepayment applied directly to principal, then compares total interest and tenure against the no-prepayment baseline — your EMI stays the same, but the loan finishes earlier.",
     example:
-      "On a ₹30,00,000 loan at 8.5% over 20 years, a ₹5,00,000 one-time prepayment in month 24 can save over ₹3,50,000 in total interest and shorten the loan by several years.",
+      "On a ₹30,00,000 loan at 8.5% over 20 years, a ₹5,00,000 one-time prepayment in month 24 saves about ₹12,90,458 in interest and ends the loan 68 months early.",
   },
   "advance-tax-calculator": {
     explanation:
@@ -300,19 +300,19 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
     explanation:
       "For property held over 24 months, purchased before 23 July 2024: choose between 12.5% tax with no indexation, or 20% tax with indexation (Indexed Cost = Purchase Price × CII at sale ÷ CII at purchase) — whichever gives lower tax. Properties purchased after that date only get the 12.5% flat rate.",
     example:
-      "A property bought for ₹40,00,000 (CII 167) and sold for ₹1,20,00,000 (CII 363): the 12.5% flat method gives ₹10,00,000 tax, while the 20%-with-indexation method gives approximately ₹6,61,000 tax — matched exactly against a published example, with the calculator correctly selecting the lower-tax option.",
+      "A property bought for ₹40,00,000 (CII 167) and sold for ₹1,20,00,000 in FY 2026-27 (CII 384): the 12.5% flat method gives ₹10,00,000 tax, while 20% with indexation gives about ₹5,60,479. The calculator uses the lower one.",
   },
   "debt-fund-capital-gains-calculator": {
     explanation:
-      "Units purchased on or after 1 April 2023 are ALWAYS taxed at your income slab rate, regardless of holding period — there's no long-term benefit at all for these units. Units purchased before that date still follow the old rule: 20% with indexation if held over 36 months.",
+      "Units purchased on or after 1 April 2023 are ALWAYS taxed at your income slab rate, regardless of holding period. Units purchased before that date and sold on or after 23 July 2024 are taxed at 12.5% without indexation if held over 24 months, and at your slab rate otherwise.",
     example:
-      "Debt fund units bought in March 2023 (pre-cutoff) and held for 48 months qualify for the old 20%-with-indexation treatment, while economically identical units bought in April 2023 or later are taxed at full slab rate even after the same 48 months — verified as a key distinction this calculator correctly enforces.",
+      "A gain of ₹4,00,000 on units bought in March 2023 and held for 48 months is taxed at 12.5%, or ₹50,000. The same gain on units bought in April 2023 is taxed at your slab rate, or ₹1,20,000 at 30%.",
   },
   "gold-capital-gains-calculator": {
     explanation:
-      "Uses the identical dual-method comparison as Real Estate Capital Gains (12.5% flat vs. 20% with indexation, based on the same 23 July 2024 purchase-date cutoff) — applies to physical gold, coins, and jewelry, not Sovereign Gold Bonds or Gold ETFs/Mutual Funds.",
+      "Gold held for more than 24 months: 12.5% of the gain, without indexation, whenever you bought it. Held for 24 months or less: the gain is taxed at your slab rate. This applies to physical gold, coins, and jewelry, not Sovereign Gold Bonds or Gold ETFs/Mutual Funds.",
     example:
-      "Gold bought for ₹5,00,000 and sold for ₹12,00,000 after 5 years (purchased before the cutoff) lets you choose whichever of the two tax methods gives the lower liability.",
+      "Gold bought for ₹5,00,000 and sold for ₹12,00,000 after 5 years gives a gain of ₹7,00,000. At 12.5% the tax is ₹87,500, before cess.",
   },
   "business-valuation-calculator": {
     explanation:
@@ -322,9 +322,9 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
   },
   "brokerage-calculator": {
     explanation:
-      "Computes every component of an equity trade's cost: STT, exchange transaction charges, SEBI charges, stamp duty, GST on brokerage/transaction charges, and DP charges — with different STT and stamp duty rates for delivery versus intraday trades.",
+      "Computes every component of an equity trade's cost: brokerage, STT, NSE transaction charges (0.00307%), SEBI charges, stamp duty, 18% GST on brokerage, transaction and SEBI charges, and DP charges — with different STT and stamp duty rates for delivery versus intraday trades. The breakeven price is the sell price at which the profit after all charges is zero.",
     example:
-      "Buying 100 shares at ₹500 and selling at ₹520 (delivery trade, zero-brokerage broker) incurs STT, transaction charges, stamp duty, GST, and DP charges totaling a small percentage of the ₹1,02,000 turnover — verified component-by-component against a published example, after correctly identifying it as an intraday rather than delivery trade.",
+      "Buying 100 shares at ₹500 and selling at ₹520 (delivery, discount broker) costs ₹128.66 in charges: ₹102 STT, ₹7.50 stamp duty, ₹15.34 DP charge, and about ₹3.82 in exchange, SEBI and GST charges. The profit is ₹1,871.34.",
   },
   "dividend-yield-calculator": {
     explanation:
@@ -336,7 +336,7 @@ export const FORMULA_TEXT: Record<string, FormulaText> = {
     explanation:
       "Estimates only the EXPOSURE MARGIN component (2% of contract value for index derivatives, 3.5% for stock derivatives) — real SPAN margin requires NSE's live, proprietary risk-scenario engine and cannot be reproduced with a simple formula, so this tool deliberately doesn't claim to compute it.",
     example:
-      "One lot of a Nifty future at a spot price of ₹22,000 with a lot size of 25 has a contract value of ₹5,50,000, giving an estimated exposure margin of approximately ₹11,000 (2%) — your broker's live margin calculator will show the actual total margin including SPAN.",
+      "One lot of a Nifty future at a spot price of ₹22,000 with a lot size of 65 has a contract value of ₹14,30,000, giving an estimated exposure margin of approximately ₹28,600 (2%) — your broker's live margin calculator will show the actual total margin including SPAN.",
   },
   "expense-ratio-impact-calculator": {
     explanation:

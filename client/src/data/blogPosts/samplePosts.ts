@@ -133,6 +133,7 @@ export const newVsOldRegimePost: BlogPost = {
   relatedPosts: [],
   relatedCalculators: [
     { name: "Income Tax Calculator", slug: "income-tax-calculator-new-regime", shortDescription: "Calculate tax under new regime" },
+    { name: "Old vs New Tax Regime Calculator", slug: "old-vs-new-tax-regime-calculator", shortDescription: "Compare both regimes with your deductions" },
     { name: "HRA Exemption Calculator", slug: "hra-exemption-calculator", shortDescription: "Calculate HRA exemption" },
   ],
 };

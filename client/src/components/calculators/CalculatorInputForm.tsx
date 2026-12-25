@@ -41,7 +41,7 @@ function NumericInput({ def, value, onChange }: { def: CalculatorInputDef; value
         ref={input}
         aria-label={def.label + " value"}
         type="text"
-        inputMode="decimal"
+        inputMode={(def.min ?? 0) < 0 ? "text" : "decimal"} // number pads on phones have no minus sign
         value={displayValue}
         onFocus={() => { setRaw(String(value)); setFocused(true); }}
         onBlur={() => {

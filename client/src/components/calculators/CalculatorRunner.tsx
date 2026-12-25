@@ -4,13 +4,14 @@ import { getFormula } from "../../engine/formulaRegistry";
 import { useLocation } from "react-router-dom";
 import { inputHash, readInputs } from "../../utils/calculatorLinks";
 import { formatResult, readOutput, scheduleHeaders } from "../../utils/formatters";
+import { chartsFor, type Series } from "../../utils/charts";
 import { track } from "../../utils/analytics";
 import { useRecentCalculations } from "../../hooks/useRecentCalculations";
 import CalculatorInputForm from "./CalculatorInputForm";
 import ResultsCard from "./ResultsCard";
 import ProjectionTable from "./ProjectionTable";
 import CalculatorActionBar from "./CalculatorActionBar";
-import DeferredChart from "../charts/DeferredChart";
+import DeferredChart, { showAllCharts } from "../charts/DeferredChart";
 
 const ProjectionLineChart = lazy(() => import("../charts/ProjectionLineChart"));
 const BreakdownPieChart = lazy(() => import("../charts/BreakdownPieChart"));
@@ -54,7 +55,10 @@ export default function CalculatorRunner({ config }: Props) {
     exportToCSV(config, inputs, result);
     track("report_download", config.slug);
   };
-  const handlePrint = () => window.print();
+  const handlePrint = async () => {
+    await showAllCharts(); // charts further down the page may not have been drawn yet
+    window.print();
+  };
   const shareUrl = () => window.location.origin + window.location.pathname + inputHash(inputs);
   const handleShare = async () => {
     await navigator.clipboard.writeText(shareUrl());
@@ -62,12 +66,11 @@ export default function CalculatorRunner({ config }: Props) {
   };
 
   const headers = scheduleHeaders(config.formulaKey);
-  const lineKeys = ["invested", "returns", "balance"];
-  const lineColors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
-
-  const hasLine = config.chartTypes.includes("line") && result.yearlyData.length > 0;
-  const hasPie  = config.chartTypes.includes("pie") && result.pieData.length > 0;
-  const hasBar  = config.chartTypes.includes("bar") && headers[0] === "Year" && config.generatesYearlyTable && result.yearlyData.length > 0;
+  const charts = chartsFor(config, result);
+  const withColors = (series: Series[]) => series.map(item => ({ ...item, color: `var(--chart-${item.color})` }));
+  const hasLine = charts.line.length > 0;
+  const hasPie = charts.pie.length > 0;
+  const hasBar = charts.bar.length > 0;
   const hasTable = config.generatesYearlyTable && result.yearlyData.length > 0;
   const hasInsights = result.insights && result.insights.length > 0;
 
@@ -116,16 +119,12 @@ export default function CalculatorRunner({ config }: Props) {
           />
 
           {hasLine && (
-            <section>
+            <section className="print:break-inside-avoid">
               <h3 className={title}>How it changes over time</h3>
               <DeferredChart>
                 <ProjectionLineChart
                   data={result.yearlyData}
-                  lines={lineKeys.map((key, i) => ({
-                    key,
-                    label: headers[i + 1],
-                    color: lineColors[i],
-                  })).filter(line => line.label)}
+                  lines={withColors(charts.line)}
                 />
               </DeferredChart>
             </section>
@@ -134,21 +133,18 @@ export default function CalculatorRunner({ config }: Props) {
           {(hasPie || hasBar) && (
             <div className={hasPie && hasBar ? "grid gap-12 xl:grid-cols-[2fr_3fr]" : ""}>
               {hasPie && (
-                <section className="min-w-0">
+                <section className="min-w-0 print:break-inside-avoid">
                   <h3 className={title}>Breakdown</h3>
-                  <DeferredChart pie><BreakdownPieChart data={result.pieData} /></DeferredChart>
+                  <DeferredChart pie><BreakdownPieChart data={charts.pie} /></DeferredChart>
                 </section>
               )}
               {hasBar && (
-                <section className="min-w-0">
+                <section className="min-w-0 print:break-inside-avoid">
                   <h3 className={title}>Year by year</h3>
                   <DeferredChart>
                     <YearlyBarChart
                       data={result.yearlyData}
-                      bars={[
-                        { key: "invested", label: headers[1], color: "var(--chart-1)" },
-                        { key: "returns", label: headers[2], color: "var(--chart-2)" },
-                      ].filter(bar => bar.label)}
+                      bars={withColors(charts.bar)}
                     />
                   </DeferredChart>
                 </section>

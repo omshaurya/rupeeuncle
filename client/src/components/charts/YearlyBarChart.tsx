@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { YearlyRow } from "../../types/calculator";
-import { legendText, tooltipStyle } from "./chartStyle";
+import { legendText, tooltipStyle, useAnimated } from "./chartStyle";
 import { formatCompactINR, formatINR } from "../../utils/formatters";
 
 interface Props {
@@ -18,6 +18,7 @@ interface Props {
 }
 
 export default function YearlyBarChart({ data, bars }: Props) {
+  const animated = useAnimated();
   return (
     <div className="h-96 w-full" role="img" aria-label="Year-wise bar chart">
       <ResponsiveContainer width="100%" height="100%">
@@ -51,6 +52,7 @@ export default function YearlyBarChart({ data, bars }: Props) {
               name={bar.label}
               fill={bar.color}
               radius={[2, 2, 0, 0]}
+              isAnimationActive={animated}
               animationDuration={600}
             />
           ))}

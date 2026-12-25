@@ -100,14 +100,14 @@ export default function CalculatorPage() {
         {["incomeTaxNew", "tdsOnSalary"].includes(config.formulaKey) && (
           <p className="mb-8 max-w-3xl rounded bg-brand-soft p-4">
             This estimate covers ordinary salary income for resident individuals in FY 2026–27. The rates are the same as in FY 2025–26.
-            It excludes surcharge and special-rate income.{" "}
+            It excludes special-rate income.{" "}
             <a className="link" href="https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1">Check the Income Tax Department’s rates</a>.
           </p>
         )}
         {config.formulaKey === "oldVsNewRegime" && (
           <p className="mb-8 max-w-3xl rounded bg-brand-soft p-4">
             This covers salary income of up to ₹50 lakh for resident individuals. The rates are the same in FY 2025–26 and FY 2026–27.
-            It leaves out surcharge, special-rate income and employer NPS contributions.{" "}
+            It leaves out special-rate income and employer NPS contributions.{" "}
             <a className="link" href="https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1">Check the Income Tax Department’s rates</a>.
           </p>
         )}

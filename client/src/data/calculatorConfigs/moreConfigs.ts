@@ -314,7 +314,7 @@ export const moreConfigs: CalculatorConfig[] = [
       },
       {
         question: "Is tax deducted from the interest?",
-        answer: "Yes, if the interest is over ₹1 lakh in a financial year. If your total income is below the taxable limit, you can submit Form 15H to avoid it.",
+        answer: "Yes, if the interest is over ₹1 lakh in a financial year. If your total income is below the taxable limit, you can submit Form 121, which replaced Form 15H in April 2026, to avoid it.",
       },
       {
         question: "Can I extend it?",

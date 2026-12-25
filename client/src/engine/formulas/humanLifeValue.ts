@@ -47,9 +47,8 @@ export const humanLifeValueFormula: FormulaFn = (inputs) => {
   );
 
   const pieData = [
-    { name: "Income Replacement Need", value: Math.round(hlvBeforeAdjustments) },
-    { name: "Outstanding Liabilities", value: Math.round(outstandingLiabilities) },
-    { name: "Less: Existing Savings/Cover", value: -Math.round(existingSavingsAndCover) },
+    { name: "Cover Still Needed", value: Math.round(recommendedCover) },
+    { name: "Existing Savings/Cover", value: Math.round(Math.min(existingSavingsAndCover, hlvBeforeAdjustments + outstandingLiabilities)) },
   ];
 
   const insights: string[] = [

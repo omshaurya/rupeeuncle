@@ -1,8 +1,10 @@
+import { formatINR } from "../../utils/formatters";
+
 /**
  * New tax regime, resident individuals. Same slabs for FY 2025-26 and FY 2026-27.
  * Income up to ₹12 lakh after the standard deduction is tax-free (Section 87A rebate).
  * Just above it, marginal relief limits the tax to the income over ₹12 lakh.
- * Surcharge, which starts above ₹50 lakh, is not included.
+ * Surcharge starts above ₹50 lakh, with its own marginal relief at each step.
  */
 export const NEW_REGIME_SLABS = [
   { upTo: 400000, rate: 0 },
@@ -16,6 +18,11 @@ export const NEW_REGIME_SLABS = [
 export const NEW_REGIME_STANDARD_DEDUCTION = 75000;
 export const CESS_RATE = 0.04;
 const REBATE_THRESHOLD = 1200000;
+const SURCHARGE_STEPS = [
+  { above: 5000000, rate: 0.1 },
+  { above: 10000000, rate: 0.15 },
+  { above: 20000000, rate: 0.25 },
+];
 
 export function slabTax(income: number, slabs: { upTo: number; rate: number }[]): number {
   let tax = 0;
@@ -28,8 +35,21 @@ export function slabTax(income: number, slabs: { upTo: number; rate: number }[])
   return tax;
 }
 
-export function newRegimeTax(taxableIncome: number) {
-  const beforeRelief = slabTax(taxableIncome, NEW_REGIME_SLABS);
-  const beforeCess = Math.min(beforeRelief, Math.max(0, taxableIncome - REBATE_THRESHOLD));
-  return { relief: beforeRelief - beforeCess, total: beforeCess * (1 + CESS_RATE) };
+/** Tax plus surcharge. Crossing a step never costs more than the income above it. */
+function withSurcharge(income: number): number {
+  const tax = slabTax(income, NEW_REGIME_SLABS);
+  const step = SURCHARGE_STEPS.filter(({ above }) => income > above).at(-1);
+  if (!step) return tax;
+  return Math.min(tax * (1 + step.rate), withSurcharge(step.above) + income - step.above);
 }
+
+export function newRegimeTax(taxableIncome: number) {
+  const slabs = slabTax(taxableIncome, NEW_REGIME_SLABS);
+  const afterRebate = Math.min(slabs, Math.max(0, taxableIncome - REBATE_THRESHOLD));
+  const surcharge = withSurcharge(taxableIncome) - slabs;
+  return { relief: slabs - afterRebate, surcharge, total: (afterRebate + surcharge) * (1 + CESS_RATE) };
+}
+
+/** The capital gains calculators show tax before cess, so they say what it comes to with cess. */
+export const cessNote = (tax: number) =>
+  `The tax shown is before the 4% health and education cess. With cess it comes to ${formatINR(tax * (1 + CESS_RATE))}. Any surcharge is extra.`;

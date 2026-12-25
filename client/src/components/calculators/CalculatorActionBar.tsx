@@ -4,7 +4,7 @@ import { Download, FileSpreadsheet, Printer, Share2, Check } from "lucide-react"
 interface Props {
   onDownloadPdf: () => Promise<void>;
   onDownloadCsv: () => Promise<void>;
-  onPrint: () => void;
+  onPrint: () => Promise<void>;
   onShare: () => Promise<void>;
   shareUrl: () => string;
 }

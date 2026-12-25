@@ -10,7 +10,8 @@ import type { FormulaFn, YearlyRow } from "../../types/calculator";
  * present-value discounting, since "regular pay costs more in total" is misleading
  * without accounting for the time value of money — money paid later is worth less today.
  *
- *   PV of regular premiums = Σ [Annual Premium / (1 + discount_rate)^year] for each year paid
+ *   PV of regular premiums = Σ [Annual Premium / (1 + discount_rate)^(year − 1)]
+ *   Premiums are paid in advance, so the first one is due today and is not discounted.
  *   Compare against the single premium paid today (already in present-value terms by definition)
  *
  * This reuses the same present-value discounting logic already verified in
@@ -30,7 +31,7 @@ export const premiumPaymentComparisonFormula: FormulaFn = (inputs) => {
   let cumulativePV = 0;
 
   for (let year = 1; year <= premiumPayingYears; year++) {
-    const pvThisYear = annualRegularPremium / Math.pow(1 + r, year);
+    const pvThisYear = annualRegularPremium / Math.pow(1 + r, year - 1);
     presentValueOfRegularPremiums += pvThisYear;
     cumulativeNominal += annualRegularPremium;
     cumulativePV += pvThisYear;

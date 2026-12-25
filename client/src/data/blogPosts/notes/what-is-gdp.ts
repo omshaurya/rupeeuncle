@@ -61,7 +61,7 @@ export default {
     title: "India’s economy in mid-2026",
     body: [
       "In July to September 2026, India’s real GDP was 7.9% higher than a year before, at ₹81.39 lakh crore. At current prices it was ₹89.84 lakh crore, up 12.5%. The difference between the two growth rates tells you that prices across the economy had risen by about 4%.",
-      "Look inside and the picture is uneven. Manufacturing, construction and services grew quickly. Farming and mining grew 1.2%, yet more than four in ten Indian workers depend on farming. That is how a country can grow at nearly 8% while many of its people feel little change.",
+      "Look inside and the picture is uneven. Manufacturing, construction and services grew quickly. Farming grew only 2.1% and mining shrank by 5.2%, yet more than four in ten Indian workers depend on farming. That is how a country can grow at nearly 8% while many of its people feel little change.",
     ],
     source: { name: "Business Today", url: "https://www.businesstoday.in/india/story/indias-real-gdp-rises-7-9-to-rs81-39-lakh-crore-in-q2-fy27-as-capital-formation-jumps-10-4-570307-2026-11-30" },
   },

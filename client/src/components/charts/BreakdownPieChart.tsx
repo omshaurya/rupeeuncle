@@ -1,5 +1,5 @@
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { legendText, tooltipStyle } from "./chartStyle";
+import { legendText, tooltipStyle, useAnimated } from "./chartStyle";
 import { formatINR } from "../../utils/formatters";
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
 const COLORS = [1, 2, 3, 4, 5, 6].map(n => `var(--chart-${n})`);
 
 export default function BreakdownPieChart({ data }: Props) {
+  const animated = useAnimated();
   return (
     <div className="h-80 w-full" role="img" aria-label={"Breakdown: " + data.map(d => d.name + " " + formatINR(d.value)).join(", ")}>
       <ResponsiveContainer width="100%" height="100%">
@@ -23,6 +24,7 @@ export default function BreakdownPieChart({ data }: Props) {
             outerRadius={110}
             stroke="var(--paper)"
             strokeWidth={3}
+            isAnimationActive={animated}
             animationDuration={600}
           >
             {data.map((_, index) => (

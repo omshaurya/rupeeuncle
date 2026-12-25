@@ -1,4 +1,5 @@
 import type { FormulaFn } from "../../types/calculator";
+import { cessNote } from "./newRegimeTax";
 
 /**
  * Debt Mutual Fund Capital Gains Calculator.
@@ -11,13 +12,10 @@ import type { FormulaFn } from "../../types/calculator";
  *     rate. No LTCG/STCG distinction exists for these units at all — this was a deliberate
  *     2023 Budget change to remove debt funds' previous tax advantage over FDs.
  *
- *   Units purchased BEFORE 1 April 2023:
- *     The OLD rules still apply to these specific units:
- *       - Held > 36 months: LTCG taxed at 20% WITH indexation benefit
- *       - Held ≤ 36 months: STCG taxed at slab rate
- *
- * This is a genuinely different shape from equity or real estate calculators — the
- * purchase date itself determines which entire rule set applies, not just the rate.
+ *   Units purchased BEFORE 1 April 2023, sold on or after 23 July 2024:
+ *       - Held > 24 months: 12.5% without indexation
+ *       - Held ≤ 24 months: slab rate
+ *     (Indexation at 20% after 36 months ended for sales from 23 July 2024.)
  */
 export const debtFundCapitalGainsFormula: FormulaFn = (inputs) => {
   const purchasePrice = inputs.purchasePrice ?? 0;
@@ -25,8 +23,6 @@ export const debtFundCapitalGainsFormula: FormulaFn = (inputs) => {
   const holdingPeriodMonths = inputs.holdingPeriodMonths ?? 12;
   const purchasedAfterApril2023 = (inputs.purchasedAfterApril2023 ?? 1) === 1;
   const slabRate = inputs.slabRate ?? 30;
-  const ciiAtPurchase = inputs.ciiAtPurchase ?? 317;
-  const ciiAtSale = inputs.ciiAtSale ?? 363;
 
   const totalGain = salePrice - purchasePrice;
 
@@ -40,15 +36,12 @@ export const debtFundCapitalGainsFormula: FormulaFn = (inputs) => {
     // No LTCG/STCG distinction at all for post-April-2023 units — always slab rate
     taxAmount = totalGain * (slabRate / 100);
     ruleApplied = `Slab rate (${slabRate}%) — units purchased on/after 1 April 2023 have no LTCG benefit regardless of holding period`;
-  } else if (holdingPeriodMonths > 36) {
-    // Old rules: LTCG with indexation for pre-April-2023 units held > 36 months
-    const indexedPurchasePrice = purchasePrice * (ciiAtSale / ciiAtPurchase);
-    const indexedGain = Math.max(0, salePrice - indexedPurchasePrice);
-    taxAmount = indexedGain * 0.2;
-    ruleApplied = "20% with indexation (pre-April-2023 units, held > 36 months — old LTCG rule)";
+  } else if (holdingPeriodMonths > 24) {
+    taxAmount = totalGain * 0.125;
+    ruleApplied = "12.5% without indexation (units bought before April 2023 and held for more than 24 months)";
   } else {
     taxAmount = totalGain * (slabRate / 100);
-    ruleApplied = `Slab rate (${slabRate}%) — pre-April-2023 units held ≤ 36 months (STCG)`;
+    ruleApplied = `Slab rate (${slabRate}%) — pre-April-2023 units held for 24 months or less (short-term)`;
   }
 
   const netProceedsAfterTax = salePrice - Math.round(taxAmount);
@@ -73,6 +66,8 @@ export const debtFundCapitalGainsFormula: FormulaFn = (inputs) => {
   insights.push(
     "The 1 April 2023 purchase date cutoff matters enormously: units bought on or after that date never qualify for LTCG treatment, regardless of how long you hold them — this removed debt funds' previous tax edge over fixed deposits."
   );
+
+  if (taxAmount > 0) insights.push(cessNote(taxAmount));
 
   return {
     outputs: {

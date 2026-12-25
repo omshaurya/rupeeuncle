@@ -68,7 +68,7 @@ export default {
   faqs: [
     { question: "Is UPI free?", answer: "Yes, for payments from your bank account. Some merchants pay a charge when a customer pays from a wallet or a credit card through UPI." },
     { question: "Can someone take money with only my UPI ID?", answer: "No. They can send you a request, and it works only if you enter your PIN. Decline requests you do not recognise." },
-    { question: "What if I lose my phone?", answer: "Call your mobile company to block the SIM, then your bank to block UPI. The thief would still need your phone lock and PIN, but do not wait." },
+    { question: "What if I lose my phone?", answer: "Call your mobile company to block the SIM, then your bank to block UPI. Most payments need your phone lock and PIN, but small ones through UPI Lite or tap and pay may not ask for the PIN, so do not wait." },
   ],
   calculators: ["budget-calculator", "gst-calculator"],
 } satisfies Note;

@@ -6,7 +6,7 @@ export default function CookiePolicyPage() {
       title="Cookie Policy"
       description="Which cookies RupeeUncle and its advertising and analytics partners may use, and how you can control or block them."
       canonicalPath="/cookie-policy"
-      lastUpdated="24 June 2026"
+      lastUpdated="25 December 2026"
     >
       <p>
         This page explains what cookies and similar local storage technologies RupeeUncle
@@ -37,7 +37,7 @@ export default function CookiePolicyPage() {
           measure ad performance, based on your browsing across sites.
         </li>
         <li>
-          <strong>Basic analytics cookies:</strong> may be used to understand aggregate
+          <strong>Analytics cookies (Google Analytics):</strong> used to understand aggregate
           traffic patterns (which pages and calculators are most used) — not to identify
           you individually.
         </li>

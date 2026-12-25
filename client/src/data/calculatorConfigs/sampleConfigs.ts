@@ -246,7 +246,7 @@ export const incomeTaxNewConfig: CalculatorConfig = {
     {
       question: "Does this calculator include surcharge?",
       answer:
-        "No. Surcharge only applies to incomes above ₹50 lakh and is not modeled in this calculator, which is designed for typical salaried income ranges. Consult a tax professional for high-income surcharge and marginal relief calculations.",
+        "Yes. Taxable income above ₹50 lakh attracts a 10% surcharge, above ₹1 crore 15%, and above ₹2 crore 25%. Marginal relief is applied, so crossing a limit never costs more than the extra income.",
     },
   ],
   category: { name: "Tax", slug: "tax" },
@@ -307,12 +307,12 @@ export const ppfConfig: CalculatorConfig = {
     {
       question: "Which interest rate does this PPF example use?",
       answer:
-        "The PPF interest rate is 7.1% per annum as of Q1 FY 2026-27. The government reviews and announces the rate every quarter, so it can change.",
+        "The PPF interest rate is 7.1% per annum for October to December 2026. The government reviews and announces the rate every quarter, so it can change.",
     },
     {
       question: "Is PPF interest taxable?",
       answer:
-        "No. PPF enjoys EEE (Exempt-Exempt-Exempt) tax status — your contribution (up to ₹1.5 lakh under Section 80C), the interest earned, and the maturity amount are all completely tax-free.",
+        "No. PPF enjoys EEE (Exempt-Exempt-Exempt) tax status — the interest earned and the maturity amount are completely tax-free. Your contribution, up to ₹1.5 lakh a year, is also deductible under Section 80C, but only in the old tax regime.",
     },
     {
       question: "Can I withdraw from PPF before 15 years?",
@@ -381,7 +381,7 @@ export const rdConfig: CalculatorConfig = {
     {
       question: "Is RD interest taxable?",
       answer:
-        "Yes, RD interest is fully taxable as 'income from other sources'. Banks deduct 10% TDS if your total RD interest exceeds ₹50,000 in a financial year (₹1,00,000 for senior citizens), unless you submit Form 15G/15H.",
+        "Yes, RD interest is fully taxable as 'income from other sources'. Banks deduct 10% TDS if your total RD interest exceeds ₹50,000 in a financial year (₹1,00,000 for senior citizens), unless you submit Form 121, which replaced Forms 15G and 15H in April 2026.",
     },
   ],
   category: { name: "Banking", slug: "banking" },
@@ -415,7 +415,7 @@ export const hraConfig: CalculatorConfig = {
       max: 10000000,
       step: 5000,
       unit: "₹",
-      helpText: "Leave as 0 if you don't receive DA — most private-sector salaries don't include it.",
+      helpText: "Only DA that counts towards your retirement benefits. Leave as 0 if you don't receive it.",
     },
     {
       key: "hraReceivedAnnual",
@@ -439,20 +439,33 @@ export const hraConfig: CalculatorConfig = {
     },
     {
       key: "isMetroCity",
-      label: "City Type",
+      label: "Where You Live",
       type: "select",
       defaultValue: 1,
       options: [
-        { label: "One of the eight large cities (50%)", value: 1 },
-        { label: "Any other place (40%)", value: 0 },
+        { label: "Delhi, Mumbai, Kolkata or Chennai", value: 1 },
+        { label: "Bengaluru, Hyderabad, Pune or Ahmedabad", value: 2 },
+        { label: "Any other place", value: 0 },
       ],
-      helpText: "The eight are Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune and Ahmedabad. For FY 2025-26, only the first four count.",
+      helpText: "The limit is 50% of salary in the first group, 40% in any other place. The second group moved from 40% to 50% in FY 2026-27.",
+    },
+    {
+      key: "taxYear",
+      label: "Financial Year",
+      type: "select",
+      defaultValue: 2026,
+      options: [
+        { label: "FY 2026-27", value: 2026 },
+        { label: "FY 2025-26", value: 2025 },
+      ],
     },
   ],
   outputs: [
     { key: "exemptHra", label: "Exempt HRA", unit: "₹", highlight: true },
     { key: "taxableHra", label: "Taxable HRA", unit: "₹" },
-    { key: "actualHraReceived", label: "Actual HRA Received", unit: "₹" },
+    { key: "actualHraReceived", label: "Limit 1: HRA received", unit: "₹" },
+    { key: "salaryLimit", label: "Limit 2: 50% or 40% of salary", unit: "₹" },
+    { key: "rentLimit", label: "Limit 3: Rent minus 10% of salary", unit: "₹" },
   ],
   chartTypes: ["pie"],
   generatesYearlyTable: false,
@@ -731,7 +744,7 @@ export const xirrConfig: CalculatorConfig = {
     {
       question: "Why does this calculator ask for 'days from start' instead of dates?",
       answer:
-        "This simplified version uses day-offsets from your first transaction rather than a full date picker, to keep the MVP build straightforward. A future update will add a proper transaction list with real date pickers and unlimited entries.",
+        "Only the gaps between the transactions matter for XIRR. Count the days from your first transaction to each later one. For example, a payment made exactly one year later is day 365.",
     },
     {
       question: "Why is XIRR better than CAGR for SIP returns?",
@@ -741,7 +754,7 @@ export const xirrConfig: CalculatorConfig = {
     {
       question: "What if the calculator shows no result?",
       answer:
-        "XIRR requires at least one negative (investment) and one positive (return) cash flow to solve. If your entries are all the same sign, or too irregular, the calculation cannot converge.",
+        "XIRR requires at least one negative (investment) and one positive (return) cash flow to solve. If your entries are all the same sign there is no rate to find, and it shows Unavailable.",
     },
   ],
   category: { name: "Investment", slug: "investment" },
@@ -801,7 +814,7 @@ export const homeLoanConfig: CalculatorConfig = {
     {
       question: "Can I claim tax benefits on my home loan?",
       answer:
-        "Under the Old Tax Regime, you can claim up to ₹2 lakh per year on home loan interest (Section 24b) and up to ₹1.5 lakh on principal repayment (Section 80C). These benefits are not available under the New Tax Regime.",
+        "Under the Old Tax Regime, you can claim up to ₹2 lakh per year on home loan interest (Section 24b) and up to ₹1.5 lakh on principal repayment (Section 80C). For a home you live in, these benefits are not available under the New Tax Regime.",
     },
     {
       question: "What's the maximum Loan-to-Value (LTV) ratio for home loans?",
@@ -999,7 +1012,7 @@ export const educationLoanConfig: CalculatorConfig = {
     {
       question: "Are education loan interest payments tax deductible?",
       answer:
-        "Yes, under Section 80E of the Income Tax Act, the entire interest paid on an education loan is deductible (no upper limit) for up to 8 years, available under both old and new tax regimes for individual borrowers, regardless of who studies.",
+        "Yes, but only in the old tax regime. Under Section 80E, all the interest paid is deductible for up to 8 years, with no upper limit. The loan must be for higher education, for yourself, your spouse, your children or a student whose legal guardian you are. The new regime has no such deduction.",
     },
   ],
   category: { name: "Loans", slug: "loans" },
@@ -1102,7 +1115,7 @@ export const epfConfig: CalculatorConfig = {
   shortDescription:
     "Estimate your Employee Provident Fund retirement corpus from monthly employer and employee contributions.",
   longDescription:
-    "EPF is a mandatory retirement savings scheme for salaried employees in India's organised sector. Both you and your employer contribute 12% of your basic salary plus DA each month, though only 3.67% of the employer's share goes to EPF (the rest funds the EPS pension scheme separately). The EPF interest rate for FY 2025-26 is 8.25% p.a.",
+    "EPF is a mandatory retirement savings scheme for salaried employees in India's organised sector. Both you and your employer contribute 12% of your basic salary plus DA each month, and part of the employer's share, up to ₹2,083 a month, goes to the EPS pension scheme instead of EPF. The EPF interest rate for FY 2025-26 is 8.25% p.a.",
   formulaKey: "epf",
   inputs: [
     {
@@ -1179,12 +1192,12 @@ export const epfConfig: CalculatorConfig = {
     {
       question: "What's the difference between EPF and EPS?",
       answer:
-        "Of your employer's 12% contribution, only 3.67% goes to your EPF account (which earns interest and is included in this calculator). The remaining 8.33% goes to the Employees' Pension Scheme (EPS), which provides a separate monthly pension after retirement but doesn't earn the EPF interest rate.",
+        "Your employer contributes 12%. Of this, 8.33% of your pay up to the ₹25,000 wage ceiling goes to the Employees' Pension Scheme (EPS), and the rest goes to your EPF account. The ceiling was ₹15,000 until 16 September 2026. EPF earns interest and is included in this calculator. EPS provides a separate monthly pension after retirement but doesn't earn the EPF interest rate.",
     },
     {
       question: "Can I withdraw my EPF before retirement?",
       answer:
-        "Yes, under specific conditions like unemployment for 2+ months, medical emergencies, home purchase, or marriage — subject to EPFO rules on the percentage and timing of withdrawal.",
+        "Yes, in part. After 12 months of membership you can withdraw for illness, education, marriage, housing or special circumstances, but 25% of the balance has to stay in the account. If you lose your job, you can take 75% at once and the rest after 12 months without work.",
     },
   ],
   category: { name: "Banking", slug: "banking" },
@@ -1194,9 +1207,9 @@ export const npsConfig: CalculatorConfig = {
   slug: "nps-calculator",
   name: "NPS Calculator",
   shortDescription:
-    "Estimate your National Pension System retirement corpus, tax-free lump sum, and monthly pension.",
+    "Estimate your National Pension System retirement corpus, lump sum, and monthly pension.",
   longDescription:
-    "NPS is a market-linked, government-regulated retirement scheme open to all Indian citizens, not just salaried employees. At retirement, up to 60% of your corpus can be withdrawn tax-free, while at least 40% must purchase an annuity for a monthly pension (which is taxable).",
+    "NPS is a market-linked, government-regulated retirement scheme open to all Indian citizens, not just salaried employees. At retirement, private-sector members can take up to 80% of the corpus as a lump sum and government employees up to 60%. Only 60% of the corpus is tax-free. The rest must buy an annuity for a monthly pension, which is taxable.",
   formulaKey: "nps",
   inputs: [
     {
@@ -1246,7 +1259,8 @@ export const npsConfig: CalculatorConfig = {
       type: "select",
       defaultValue: 40,
       options: [
-        { label: "40% (Minimum mandatory)", value: 40 },
+        { label: "20% (Private-sector minimum)", value: 20 },
+        { label: "40% (Government minimum)", value: 40 },
         { label: "50%", value: 50 },
         { label: "60%", value: 60 },
         { label: "100% (Maximum pension)", value: 100 },
@@ -1266,7 +1280,8 @@ export const npsConfig: CalculatorConfig = {
   ],
   outputs: [
     { key: "totalCorpus", label: "Total Corpus", unit: "₹", highlight: true },
-    { key: "lumpSumWithdrawal", label: "Tax-Free Lump Sum", unit: "₹" },
+    { key: "lumpSumWithdrawal", label: "Lump Sum", unit: "₹" },
+    { key: "taxableLumpSum", label: "Taxable Part of Lump Sum", unit: "₹" },
     { key: "monthlyPension", label: "Estimated Monthly Pension", unit: "₹" },
   ],
   chartTypes: ["line", "pie", "bar"],
@@ -1276,12 +1291,12 @@ export const npsConfig: CalculatorConfig = {
     {
       question: "Is the NPS lump sum withdrawal taxable?",
       answer:
-        "No, the lump sum withdrawal (up to 60% of corpus) is completely tax-free. However, the monthly pension you receive from the annuity portion is taxable as per your income tax slab at that time.",
+        "A lump sum of up to 60% of the corpus is tax-free. If you take more, which private-sector members can do since December 2025, the part above 60% is taxed at your slab rate. The monthly pension from the annuity is taxable at your income tax slab at that time.",
     },
     {
       question: "What tax benefits does NPS offer?",
       answer:
-        "Under the Old Tax Regime: up to ₹1.5 lakh under Section 80C, plus an additional ₹50,000 under Section 80CCD(1B) — exclusively for NPS, over and above the 80C limit. Employer contributions under Section 80CCD(2) have no upper limit and are available under both tax regimes.",
+        "Under the Old Tax Regime: up to ₹1.5 lakh under Section 80C, plus an additional ₹50,000 under Section 80CCD(1B) — exclusively for NPS, over and above the 80C limit. An employer's contribution is deductible under Section 80CCD(2) in both regimes: up to 14% of basic pay plus DA in the new regime, and up to 10% in the old one for private-sector employees.",
     },
   ],
   category: { name: "Banking", slug: "banking" },
@@ -1293,7 +1308,7 @@ export const ssyConfig: CalculatorConfig = {
   shortDescription:
     "Calculate the maturity value of your Sukanya Samriddhi Yojana account for your daughter's future.",
   longDescription:
-    "SSY is a government-backed savings scheme exclusively for a girl child under 10, offering 8.2% p.a. (Q1/Q2 FY 2026-27) — the highest rate among small savings schemes. Deposits are required only for the first 15 years, but the account matures after 21 years, with your balance continuing to earn interest in between.",
+    "SSY is a government-backed savings scheme exclusively for a girl child under 10, offering 8.2% p.a. for October to December 2026 — with SCSS, the highest rate among small savings schemes. Deposits are required only for the first 15 years, but the account matures after 21 years, with your balance continuing to earn interest in between.",
   formulaKey: "ssy",
   inputs: [
     {
@@ -1347,7 +1362,7 @@ export const ssyConfig: CalculatorConfig = {
     {
       question: "Can I withdraw money before maturity?",
       answer:
-        "Partial withdrawal (up to 50% of the previous year's balance) is allowed once the girl turns 18, for higher education or marriage expenses, subject to documentation requirements.",
+        "Yes, for higher education: up to 50% of the previous year's closing balance, once the girl turns 18 or passes 10th standard, whichever comes first. The account can also be closed early for her marriage if she is at least 18.",
     },
   ],
   category: { name: "Banking", slug: "banking" },
@@ -1421,7 +1436,7 @@ export const savingsInterestConfig: CalculatorConfig = {
     {
       question: "What is Section 80TTA?",
       answer:
-        "Section 80TTA allows individuals (non-senior citizens) to claim a deduction of up to ₹10,000 on interest earned from savings accounts. Senior citizens get a higher ₹50,000 exemption under Section 80TTB, which also covers FD and RD interest.",
+        "In the old tax regime, Section 80TTA allows individuals (non-senior citizens) to claim a deduction of up to ₹10,000 on interest earned from savings accounts. Senior citizens get a higher ₹50,000 exemption under Section 80TTB, which also covers FD and RD interest.",
     },
   ],
   category: { name: "Banking", slug: "banking" },
@@ -1465,7 +1480,7 @@ export const gratuityConfig: CalculatorConfig = {
       max: 11,
       step: 1,
       unit: "months",
-      helpText: "6 or more months rounds up to the next full year; less than 6 rounds down.",
+      helpText: "Under the Act, 6 or more months rounds up to the next full year. Outside the Act, extra months don't count.",
     },
     {
       key: "isActCovered",
@@ -3098,7 +3113,7 @@ export const goldLoanConfig: CalculatorConfig = {
       key: "goldRatePerGram24k",
       label: "Current 24K Gold Rate (per gram)",
       type: "currency",
-      defaultValue: 9500,
+      defaultValue: 13000,
       min: 1000,
       max: 50000,
       step: 100,
@@ -3303,7 +3318,7 @@ export const prepaymentConfig: CalculatorConfig = {
     {
       question: "Are there prepayment penalties?",
       answer:
-        "For floating-rate home loans, RBI rules prohibit prepayment penalties for individual borrowers. Fixed-rate loans and other loan types may still carry prepayment charges — check your loan agreement.",
+        "For floating-rate loans to individuals that are not for business, including home loans, RBI rules prohibit prepayment penalties. Fixed-rate loans may still carry prepayment charges — check your loan agreement.",
     },
   ],
   category: { name: "Loans", slug: "loans" },
@@ -3581,7 +3596,7 @@ export const realEstateCapitalGainsConfig: CalculatorConfig = {
       type: "number",
       defaultValue: 167,
       min: 100,
-      max: 400,
+      max: 600,
       step: 1,
       unit: "",
       helpText: "Look up the official CII for your purchase year on the Income Tax Department website.",
@@ -3590,11 +3605,23 @@ export const realEstateCapitalGainsConfig: CalculatorConfig = {
       key: "ciiAtSale",
       label: "Cost Inflation Index (Year of Sale)",
       type: "number",
-      defaultValue: 363,
+      defaultValue: 384,
       min: 100,
-      max: 400,
+      max: 600,
       step: 1,
       unit: "",
+      helpText: "384 for FY 2026-27, 376 for FY 2025-26 and 363 for FY 2024-25.",
+    },
+    {
+      key: "slabRate",
+      label: "Your Income Tax Slab Rate",
+      type: "percent",
+      defaultValue: 30,
+      min: 0,
+      max: 30,
+      step: 5,
+      unit: "%",
+      helpText: "Used only when held for 24 months or less.",
     },
   ],
   outputs: [
@@ -3626,7 +3653,7 @@ export const debtFundCapitalGainsConfig: CalculatorConfig = {
   shortDescription:
     "Calculate capital gains tax on debt mutual funds — rules differ completely based on whether you bought before or after April 2023.",
   longDescription:
-    "Debt mutual fund units purchased on or after 1 April 2023 never qualify for long-term capital gains treatment, regardless of how long you hold them — all gains are taxed at your income slab rate. Units purchased before that date still follow the older rule: 20% with indexation if held over 36 months.",
+    "Debt mutual fund units purchased on or after 1 April 2023 never qualify for long-term capital gains treatment, regardless of how long you hold them — all gains are taxed at your income slab rate. Units purchased before that date are taxed at 12.5% without indexation if held over 24 months, and at your slab rate otherwise. This covers sales on or after 23 July 2024.",
   formulaKey: "debtFundCapitalGains",
   inputs: [
     {
@@ -3666,7 +3693,7 @@ export const debtFundCapitalGainsConfig: CalculatorConfig = {
       defaultValue: 1,
       options: [
         { label: "On or after 1 April 2023 (always slab rate)", value: 1 },
-        { label: "Before 1 April 2023 (old LTCG rules may apply)", value: 0 },
+        { label: "Before 1 April 2023 (12.5% after 24 months)", value: 0 },
       ],
     },
     {
@@ -3678,27 +3705,6 @@ export const debtFundCapitalGainsConfig: CalculatorConfig = {
       max: 30,
       step: 5,
       unit: "%",
-    },
-    {
-      key: "ciiAtPurchase",
-      label: "Cost Inflation Index (Year of Purchase)",
-      type: "number",
-      defaultValue: 317,
-      min: 100,
-      max: 400,
-      step: 1,
-      unit: "",
-      helpText: "Only relevant if purchased before April 2023 and held over 36 months.",
-    },
-    {
-      key: "ciiAtSale",
-      label: "Cost Inflation Index (Year of Sale)",
-      type: "number",
-      defaultValue: 363,
-      min: 100,
-      max: 400,
-      step: 1,
-      unit: "",
     },
   ],
   outputs: [
@@ -3723,9 +3729,9 @@ export const goldCapitalGainsConfig: CalculatorConfig = {
   slug: "gold-capital-gains-calculator",
   name: "Gold Capital Gains Calculator",
   shortDescription:
-    "Calculate capital gains tax on physical gold, coins, and jewelry — same structure as real estate.",
+    "Calculate capital gains tax on physical gold, coins, and jewelry at current rates.",
   longDescription:
-    "Physical gold, gold coins, and jewelry held over 24 months qualify as long-term assets, following the same 12.5%-flat vs 20%-with-indexation choice as real estate for pre-23-July-2024 purchases. This does NOT apply to Sovereign Gold Bonds or Gold ETFs/Mutual Funds, which follow different rules.",
+    "Physical gold, gold coins, and jewelry held over 24 months qualify as long-term assets and are taxed at 12.5% without indexation, whenever you bought them. Gold held for 24 months or less is taxed at your slab rate. This does NOT apply to Sovereign Gold Bonds or Gold ETFs/Mutual Funds, which follow different rules.",
   formulaKey: "goldCapitalGains",
   inputs: [
     {
@@ -3759,34 +3765,15 @@ export const goldCapitalGainsConfig: CalculatorConfig = {
       unit: "months",
     },
     {
-      key: "purchasedBeforeCutoff",
-      label: "Purchased Before 23 July 2024?",
-      type: "select",
-      defaultValue: 1,
-      options: [
-        { label: "Yes — eligible for indexation choice", value: 1 },
-        { label: "No — only 12.5% flat rate applies", value: 0 },
-      ],
-    },
-    {
-      key: "ciiAtPurchase",
-      label: "Cost Inflation Index (Year of Purchase)",
-      type: "number",
-      defaultValue: 280,
-      min: 100,
-      max: 400,
-      step: 1,
-      unit: "",
-    },
-    {
-      key: "ciiAtSale",
-      label: "Cost Inflation Index (Year of Sale)",
-      type: "number",
-      defaultValue: 363,
-      min: 100,
-      max: 400,
-      step: 1,
-      unit: "",
+      key: "slabRate",
+      label: "Your Income Tax Slab Rate",
+      type: "percent",
+      defaultValue: 30,
+      min: 0,
+      max: 30,
+      step: 5,
+      unit: "%",
+      helpText: "Used only when held for 24 months or less.",
     },
   ],
   outputs: [
@@ -3806,7 +3793,7 @@ export const goldCapitalGainsConfig: CalculatorConfig = {
     {
       question: "What about Gold ETFs or Gold Mutual Funds?",
       answer:
-        "Gold ETFs and Gold Mutual Funds purchased on or after 1 April 2023 follow the debt-fund rules (slab rate, no LTCG benefit regardless of holding period) — use the Debt Fund Capital Gains Calculator for those instead.",
+        "The long-term rate is also 12.5%, but gold ETFs need more than 12 months and gold mutual funds more than 24 months to qualify. Before that the gain is taxed at your slab rate.",
     },
   ],
   category: { name: "Tax", slug: "tax" },
@@ -3964,7 +3951,7 @@ export const brokerageConfig: CalculatorConfig = {
       type: "select",
       defaultValue: 0,
       options: [
-        { label: "Discount Broker (₹0 delivery brokerage)", value: 0 },
+        { label: "Discount Broker (₹0 delivery; intraday 0.03%, up to ₹20 an order)", value: 0 },
         { label: "Traditional Broker (0.3% both sides)", value: 1 },
       ],
     },
@@ -3984,9 +3971,9 @@ export const brokerageConfig: CalculatorConfig = {
         "Even with a 'zero brokerage' discount broker, you still pay STT, exchange transaction charges, GST, SEBI fees, stamp duty, and DP charges on delivery trades — together these can be 0.1-0.2% of your turnover, which adds up especially on smaller trades.",
     },
     {
-      question: "Why does stamp duty vary?",
+      question: "What is the stamp duty on shares?",
       answer:
-        "Stamp duty is levied by STATE governments, not the central government, so it can vary by state. This calculator uses commonly-cited reference rates (0.015% delivery, 0.003% intraday) — check your specific state's rate for precision.",
+        "It is 0.015% of the buy value for delivery and 0.003% for intraday. Since July 2020 the rates have been the same in every state. The seller pays none.",
     },
   ],
   category: { name: "Investment", slug: "investment" },
@@ -4088,7 +4075,7 @@ export const fnoMarginEstimatorConfig: CalculatorConfig = {
       key: "lotSize",
       label: "Lot Size",
       type: "number",
-      defaultValue: 25,
+      defaultValue: 65,
       min: 1,
       max: 10000,
       step: 1,

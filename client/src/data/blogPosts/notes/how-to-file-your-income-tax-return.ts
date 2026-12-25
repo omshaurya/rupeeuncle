@@ -21,7 +21,7 @@ export default {
             ["Who", "For income up to March 2026"],
             ["ITR-1 and ITR-2", "31 July 2026"],
             ["ITR-3 and ITR-4, no audit", "31 August 2026"],
-            ["Businesses with an audit", "31 October 2026"],
+            ["Businesses with an audit", "21 November 2026 (extended from 31 October)"],
             ["Late return", "31 December 2026"],
             ["Correcting a return", "31 March 2027, with a fee after December"],
           ],

@@ -71,7 +71,7 @@ export default {
     body: [
       "Sunil stopped using a credit card and thought that it was closed. The bank charged a yearly fee of ₹500 plus GST, or ₹590. The letters went to an old address. A year later, with late fees, the bank reported the account as more than 90 days overdue.",
       "When Sunil applied for a home loan, the score was 640 and the application was refused. Paying the bill took five minutes. Rebuilding the score took ten months, and the flat was sold to someone else.",
-      "Reports now move faster. Since January 2025 lenders must update the bureaus at least twice a month. A mistake shows up sooner, and so does a repair. Always ask for a written closure letter for any card.",
+      "Reports now move faster. Since July 2026 lenders must update the bureaus four times a month. A mistake shows up sooner, and so does a repair. Always ask for a written closure letter for any card.",
     ],
   },
   watch: [

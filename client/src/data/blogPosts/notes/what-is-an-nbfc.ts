@@ -47,7 +47,7 @@ export default {
   story: {
     title: "IL&FS: the day a AAA lender stopped paying",
     body: [
-      "Infrastructure Leasing and Financial Services, or IL&FS, financed roads, tunnels and power plants. It had the top credit rating and about ₹91,000 crore of debt. In August and September 2018 it missed several repayments. In a matter of days its rating fell from the highest grade to default.",
+      "Infrastructure Leasing and Financial Services, or IL&FS, financed roads, tunnels and power plants. It had the top credit rating and about ₹90,000 crore of debt. In August and September 2018 it missed several repayments. In a matter of days its rating fell from the highest grade to default.",
       "It had borrowed for short periods and lent for twenty-year projects. When it could not renew the short loans, there was no cash. Mutual funds that held its paper lost money, and lenders became afraid of every NBFC. Car and truck sales suffered because buyers could not get loans.",
       "The trouble was a mismatch in time, the same one that brings down banks. A rating is an opinion that can change in a week.",
     ],

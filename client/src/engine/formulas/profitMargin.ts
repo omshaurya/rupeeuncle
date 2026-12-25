@@ -1,4 +1,5 @@
 import type { FormulaFn } from "../../types/calculator";
+import { formatINR } from "../../utils/formatters";
 
 /**
  * Profit Margin Calculator.
@@ -32,7 +33,7 @@ export const profitMarginFormula: FormulaFn = (inputs) => {
 
   const insights: string[] = [
     `Gross Margin: ${grossMarginPercent.toFixed(1)}% | Operating Margin: ${operatingMarginPercent.toFixed(1)}% | Net Margin: ${netMarginPercent.toFixed(1)}%.`,
-    `On revenue of ₹${revenue.toLocaleString("en-IN")}, your net profit is ₹${Math.round(netProfit).toLocaleString("en-IN")}.`,
+    `On revenue of ₹${revenue.toLocaleString("en-IN")}, ${netProfit < 0 ? "your net loss" : "your net profit"} is ${formatINR(Math.abs(netProfit))}.`,
   ];
 
   if (netMarginPercent < 0) {

@@ -27,9 +27,9 @@ export default {
         {
           table: [
             ["You pay each month", "Time to clear", "Total interest and GST"],
-            ["The minimum, 5% of the balance", "More than 25 years", "About ₹3.7 lakh"],
-            ["₹5,000 fixed", "About 43 months", "About ₹1.15 lakh"],
-            ["₹10,000 fixed", "About 13 months", "About ₹31,000"],
+            ["The minimum, 5% of the balance or ₹500", "More than 21 years", "About ₹3.6 lakh"],
+            ["₹5,000 fixed", "About 44 months", "About ₹1.16 lakh"],
+            ["₹10,000 fixed", "About 14 months", "About ₹32,000"],
           ],
         },
         "The bank is not doing you a favour by asking for so little.",

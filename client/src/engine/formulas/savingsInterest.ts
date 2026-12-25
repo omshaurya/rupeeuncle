@@ -24,12 +24,20 @@ export const savingsInterestFormula: FormulaFn = (inputs) => {
   const r = annualInterestRate / 100;
   const n = 4; // quarterly compounding
 
+  // The exemption applies to each year's interest separately.
+  const exemptionLimit = isSeniorCitizen ? 50000 : 10000;
+  let exempt = 0;
+  let earlierInterest = 0;
+
   const yearlyData: YearlyRow[] = [];
   const wholeYears = Math.ceil(tenureYears);
 
   for (let year = 1; year <= wholeYears; year++) {
     const t = Math.min(year, tenureYears);
     const balance = averageBalance * Math.pow(1 + r / n, n * t);
+    const interest = balance - averageBalance;
+    exempt += Math.min(exemptionLimit, interest - earlierInterest);
+    earlierInterest = interest;
     yearlyData.push({
       year,
       invested: Math.round(averageBalance),
@@ -41,9 +49,8 @@ export const savingsInterestFormula: FormulaFn = (inputs) => {
   const finalBalance = averageBalance * Math.pow(1 + r / n, n * tenureYears);
   const totalInterestEarned = Math.round(finalBalance - averageBalance);
 
-  const exemptionLimit = isSeniorCitizen ? 50000 : 10000;
-  const taxableInterest = Math.max(0, totalInterestEarned - exemptionLimit);
-  const exemptInterest = totalInterestEarned - taxableInterest;
+  const exemptInterest = Math.min(totalInterestEarned, Math.round(exempt));
+  const taxableInterest = totalInterestEarned - exemptInterest;
 
   const pieData = [
     { name: "Exempt Interest", value: exemptInterest },
@@ -52,7 +59,7 @@ export const savingsInterestFormula: FormulaFn = (inputs) => {
 
   const insights: string[] = [
     `On an average balance of ₹${averageBalance.toLocaleString("en-IN")} at ${annualInterestRate}% for ${tenureYears} year(s), you'd earn approximately ₹${totalInterestEarned.toLocaleString("en-IN")} in interest.`,
-    `Under Section ${isSeniorCitizen ? "80TTB" : "80TTA"}, the first ₹${exemptionLimit.toLocaleString("en-IN")} of savings interest is tax-exempt${taxableInterest > 0 ? `; the remaining ₹${taxableInterest.toLocaleString("en-IN")} is added to your taxable income` : ""}.`,
+    `Under Section ${isSeniorCitizen ? "80TTB" : "80TTA"}, the first ₹${exemptionLimit.toLocaleString("en-IN")} of savings interest each year is tax-exempt in the old tax regime${taxableInterest > 0 ? `; the remaining ₹${taxableInterest.toLocaleString("en-IN")} is added to your taxable income` : ""}. The new regime has no such exemption, so all of it is taxable there.`,
     "This is a simplified estimate using quarterly compounding on a constant average balance. Real banks calculate interest daily on your actual closing balance each day, so your real returns will vary based on how your balance fluctuates.",
   ];
 

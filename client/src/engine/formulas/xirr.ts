@@ -8,8 +8,7 @@ import type { FormulaFn, YearlyRow } from "../../types/calculator";
  * where CFi = cash flow amount (negative for investments/outflows, positive for
  * redemptions/current value), di = date of cash flow i, d0 = date of the first cash flow.
  *
- * There's no closed-form algebraic solution — this uses Newton-Raphson iteration,
- * matching the method used by Excel's XIRR() function and every major XIRR calculator.
+ * There's no closed-form algebraic solution, so the rate is found numerically.
  *
  * IMPORTANT — INPUT SHAPE MISMATCH: this calculator's natural input is a list of
  * (date, amount) transactions, not a handful of scalar slider values like every other
@@ -43,39 +42,33 @@ function npv(rate: number, cashFlows: CashFlow[]): number {
   );
 }
 
-function npvDerivative(rate: number, cashFlows: CashFlow[]): number {
-  return cashFlows.reduce((sum, cf) => {
-    const t = cf.daysFromStart / 365;
-    if (t === 0) return sum;
-    return sum - (t * cf.amount) / Math.pow(1 + rate, t + 1);
-  }, 0);
-}
-
-/** Newton-Raphson root finder, matching Excel's XIRR() convergence approach. */
-function solveXirr(cashFlows: CashFlow[], guess = 0.1): number | null {
-  let rate = guess;
-  const maxIterations = 100;
-  const tolerance = 1e-7;
-
-  for (let i = 0; i < maxIterations; i++) {
-    const value = npv(rate, cashFlows);
-    const derivative = npvDerivative(rate, cashFlows);
-
-    if (Math.abs(derivative) < 1e-12) break; // avoid division by ~0
-
-    const nextRate = rate - value / derivative;
-
-    if (Math.abs(nextRate - rate) < tolerance) {
-      return nextRate;
+/**
+ * Finds where the present value crosses zero, by scanning growth factors from 0.0001 to
+ * 10,000 and halving the bracket nearest to 0%. Newton's method alone failed on losses of
+ * about half or more. Returns null when nothing crosses zero, as when all flows have one sign.
+ */
+function solveXirr(cashFlows: CashFlow[]): number | null {
+  const value = (exponent: number) => npv(Math.pow(10, exponent) - 1, cashFlows);
+  let best: number | null = null;
+  for (let step = -80; step < 80; step++) {
+    let low = step / 20;
+    let high = (step + 1) / 20;
+    const start = value(low);
+    if (start !== 0 && start * value(high) > 0) continue;
+    if (start === 0 && value(high) === 0) continue; // flat at zero: any rate fits
+    for (let i = 0; i < 60 && start !== 0; i++) {
+      const middle = (low + high) / 2;
+      if (start * value(middle) > 0) low = middle;
+      else high = middle;
     }
-    rate = nextRate;
-
-    // Guard against runaway divergence (e.g. all-same-sign cash flows have no valid root)
-    if (!isFinite(rate) || rate < -0.999) return null;
+    const root = start === 0 ? low : high;
+    if (best === null || Math.abs(root) < Math.abs(best)) best = root;
   }
-
-  return Math.abs(npv(rate, cashFlows)) < 1 ? rate : null;
+  return best === null ? null : Math.pow(10, best) - 1;
 }
+
+/** Shown as "Unavailable". A real XIRR cannot be below −100%. */
+const NO_XIRR = -101;
 
 export const xirrFormula: FormulaFn = (inputs) => {
   const cashFlows: CashFlow[] = [];
@@ -96,7 +89,7 @@ export const xirrFormula: FormulaFn = (inputs) => {
     .reduce((sum, cf) => sum + cf.amount, 0);
 
   const solvedRate = cashFlows.length >= 2 ? solveXirr(cashFlows) : null;
-  const xirrPercent = solvedRate !== null ? solvedRate * 100 : 0;
+  const xirrPercent = solvedRate !== null ? solvedRate * 100 : NO_XIRR;
 
   const yearlyData: YearlyRow[] = cashFlows.map((cf, i) => ({
     year: i + 1,

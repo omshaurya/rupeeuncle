@@ -19,7 +19,7 @@ import { NEW_REGIME_SLABS, NEW_REGIME_STANDARD_DEDUCTION, newRegimeTax } from ".
  *   making effective tax-free threshold ₹12,75,000 gross salary for salaried taxpayers.
  * Health & education cess: 4% on tax after rebate.
  *
- * Surcharge (only above ₹50 lakh) is not modelled; the calculator page says so.
+ * Surcharge above ₹50 lakh, with marginal relief, comes from newRegimeTax.ts.
  */
 
 export const incomeTaxNewRegimeFormula: FormulaFn = (inputs) => {
@@ -31,7 +31,7 @@ export const incomeTaxNewRegimeFormula: FormulaFn = (inputs) => {
     grossAnnualIncome - NEW_REGIME_STANDARD_DEDUCTION - employerNpsContribution
   );
 
-  const { relief: rebateApplied, total } = newRegimeTax(taxableIncome);
+  const { relief: rebateApplied, surcharge, total } = newRegimeTax(taxableIncome);
   const totalTaxPayable = Math.round(total);
   const inHandIncome = Math.round(grossAnnualIncome - totalTaxPayable);
 
@@ -70,6 +70,9 @@ export const incomeTaxNewRegimeFormula: FormulaFn = (inputs) => {
     insights.push(
       `Your taxable income of ₹${taxableIncome.toLocaleString("en-IN")} qualifies for a full Section 87A rebate, making your tax liability nil.`
     );
+  }
+  if (surcharge > 0) {
+    insights.push(`Taxable income above ₹50,00,000 attracts a surcharge. It adds ₹${Math.round(surcharge).toLocaleString("en-IN")} here, before cess.`);
   }
   insights.push(
     `On a gross annual income of ₹${grossAnnualIncome.toLocaleString("en-IN")}, your taxable income after standard deduction is ₹${taxableIncome.toLocaleString("en-IN")}, resulting in a total tax payable of ₹${totalTaxPayable.toLocaleString("en-IN")} (including 4% cess).`

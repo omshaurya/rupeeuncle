@@ -41,10 +41,10 @@ export const cagrFormula: FormulaFn = (inputs) => {
     });
   }
 
-  const pieData = [
-    { name: "Initial Value", value: Math.round(initialValue) },
-    { name: "Growth", value: Math.round(finalValue - initialValue) },
-  ];
+  const growth = Math.round(finalValue - initialValue);
+  const pieData = growth >= 0
+    ? [{ name: "Initial Value", value: Math.round(initialValue) }, { name: "Growth", value: growth }]
+    : [{ name: "Final Value", value: Math.round(finalValue) }, { name: "Loss", value: -growth }];
 
   const insights: string[] = [
     `Your investment grew from ₹${initialValue.toLocaleString("en-IN")} to ₹${finalValue.toLocaleString("en-IN")} over ${years} years — a compound annual growth rate of ${cagrPercent.toFixed(2)}%.`,

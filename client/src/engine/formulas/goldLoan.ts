@@ -18,29 +18,18 @@ import type { FormulaFn } from "../../types/calculator";
 export const goldLoanFormula: FormulaFn = (inputs) => {
   const goldWeightGrams = inputs.goldWeightGrams ?? 0;
   const goldPurityKarat = inputs.goldPurityKarat ?? 22;
-  const goldRatePerGram24k = inputs.goldRatePerGram24k ?? 9500; // approximate, user-editable
+  const goldRatePerGram24k = inputs.goldRatePerGram24k ?? 13000; // approximate, user-editable
   const annualInterestRate = inputs.annualInterestRate ?? 9;
   const tenureMonths = inputs.tenureMonths ?? 12;
 
   const purityFactor = goldPurityKarat / 24;
   const goldValue = goldWeightGrams * purityFactor * goldRatePerGram24k;
 
-  // Determine the applicable LTV tier — note this depends on the resulting loan amount,
-  // so we iterate: try the highest tier first and check if the resulting loan falls within it
-  let ltvPercent: number;
-  let provisionalLoan = goldValue * 0.85;
-  if (provisionalLoan <= 250000) {
-    ltvPercent = 85;
-  } else {
-    provisionalLoan = goldValue * 0.8;
-    if (provisionalLoan <= 500000) {
-      ltvPercent = 80;
-    } else {
-      ltvPercent = 75;
-    }
-  }
-
-  const eligibleLoanAmount = Math.round(goldValue * (ltvPercent / 100));
+  // The best loan any tier allows. Without the caps, slightly more gold could give a smaller loan.
+  const eligibleLoanAmount = Math.round(
+    Math.max(Math.min(goldValue * 0.85, 250000), Math.min(goldValue * 0.8, 500000), goldValue * 0.75)
+  );
+  const ltvPercent = goldValue > 0 ? Math.round((eligibleLoanAmount / goldValue) * 1000) / 10 : 0;
 
   const monthlyRate = annualInterestRate / 12 / 100;
   let emi = 0;

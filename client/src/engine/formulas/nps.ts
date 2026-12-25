@@ -6,9 +6,10 @@ import type { FormulaFn, YearlyRow } from "../../types/calculator";
  * Accumulation phase uses the same SIP future-value math as the SIP calculator (monthly
  * contributions, annuity-due convention — deposit then grow):
  *   FV = P × [((1+i)^n − 1) / i] × (1+i)
- * Then at retirement, the corpus splits per current PFRDA rules:
- *   - Up to 60% can be withdrawn tax-free as lump sum
- *   - At least 40% must purchase an annuity, which pays a monthly pension based on an
+ * Then at retirement, the corpus splits per PFRDA rules (changed in December 2025):
+ *   - Private-sector members can take up to 80% as a lump sum, government employees 60%
+ *   - Only 60% of the corpus is tax-free; a larger lump sum is taxed at the slab rate
+ *   - The rest must purchase an annuity, which pays a monthly pension based on an
  *     assumed annuity rate (NOT guaranteed — actual annuity rates vary by provider and
  *     prevailing rates at the time of retirement, often 5-7%)
  *
@@ -21,7 +22,7 @@ export const npsFormula: FormulaFn = (inputs) => {
   const currentAge = inputs.currentAge ?? 30;
   const retirementAge = inputs.retirementAge ?? 60;
   const expectedAnnualReturn = inputs.expectedAnnualReturn ?? 10;
-  const annuityPercent = inputs.annuityPercent ?? 40; // minimum mandatory is 40%
+  const annuityPercent = inputs.annuityPercent ?? 40; // at least 20% in the private sector, 40% for government employees
   const annuityRate = inputs.annuityRate ?? 6; // assumed annuity payout rate
 
   const monthlyRate = expectedAnnualReturn / 12 / 100;
@@ -53,6 +54,7 @@ export const npsFormula: FormulaFn = (inputs) => {
 
   const annuityCorpus = Math.round(totalCorpus * (annuityPercent / 100));
   const lumpSumWithdrawal = totalCorpus - annuityCorpus;
+  const taxableLumpSum = Math.max(0, lumpSumWithdrawal - Math.round(totalCorpus * 0.6));
   const monthlyPension = Math.round((annuityCorpus * (annuityRate / 100)) / 12);
 
   const pieData = [
@@ -62,7 +64,7 @@ export const npsFormula: FormulaFn = (inputs) => {
 
   const insights: string[] = [
     `Your NPS corpus at retirement is estimated at ₹${totalCorpus.toLocaleString("en-IN")}.`,
-    `Of this, you can withdraw ₹${lumpSumWithdrawal.toLocaleString("en-IN")} (${100 - annuityPercent}%) tax-free as a lump sum, while ₹${annuityCorpus.toLocaleString("en-IN")} (${annuityPercent}%) is used to purchase an annuity.`,
+    `Of this, you can withdraw ₹${lumpSumWithdrawal.toLocaleString("en-IN")} (${100 - annuityPercent}%) as a lump sum${taxableLumpSum > 0 ? `, of which ₹${taxableLumpSum.toLocaleString("en-IN")} is taxed at your slab rate because only 60% of the corpus is tax-free` : ", all of it tax-free"}, while ₹${annuityCorpus.toLocaleString("en-IN")} (${annuityPercent}%) is used to purchase an annuity.`,
     `Assuming a ${annuityRate}% annuity rate, your estimated monthly pension is ₹${monthlyPension.toLocaleString("en-IN")}. Note: this monthly pension from the annuity is taxable as per your income slab at the time, unlike the lump sum.`,
   ];
 
@@ -70,6 +72,7 @@ export const npsFormula: FormulaFn = (inputs) => {
     outputs: {
       totalCorpus,
       lumpSumWithdrawal,
+      taxableLumpSum,
       monthlyPension,
     },
     yearlyData,

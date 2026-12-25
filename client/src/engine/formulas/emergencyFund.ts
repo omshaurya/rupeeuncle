@@ -39,7 +39,7 @@ export const emergencyFundFormula: FormulaFn = (inputs) => {
     while (balance < targetAmount && month < maxMonths) {
       balance = (balance + monthlyContribution) * (1 + monthlyRate);
       month++;
-      if (month % 12 === 0) {
+      if (month % 12 === 0 || balance >= targetAmount) {
         yearlyData.push({
           year: Math.ceil(month / 12),
           invested: Math.round(existingSavings + monthlyContribution * month),

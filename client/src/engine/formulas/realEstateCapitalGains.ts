@@ -1,4 +1,5 @@
 import type { FormulaFn } from "../../types/calculator";
+import { cessNote } from "./newRegimeTax";
 
 /**
  * Real Estate Capital Gains Calculator.
@@ -98,6 +99,8 @@ export const realEstateCapitalGainsFormula: FormulaFn = (inputs) => {
   insights.push(
     "Sections 54, 54EC, and 54F may let you reduce or eliminate this tax entirely by reinvesting the gains in another property or specified bonds within the prescribed timeframes — not modeled in this calculator."
   );
+
+  if (taxAmount > 0) insights.push(cessNote(taxAmount));
 
   return {
     outputs: {

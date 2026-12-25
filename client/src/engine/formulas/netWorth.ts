@@ -1,4 +1,5 @@
 import type { FormulaFn } from "../../types/calculator";
+import { formatINR } from "../../utils/formatters";
 
 /**
  * Net Worth Calculator.
@@ -31,7 +32,7 @@ export const netWorthFormula: FormulaFn = (inputs) => {
   ].filter((d) => d.value > 0);
 
   const insights: string[] = [
-    `Your total assets are ₹${Math.round(totalAssets).toLocaleString("en-IN")} and total liabilities are ₹${Math.round(totalLiabilities).toLocaleString("en-IN")}, giving a net worth of ₹${Math.round(netWorth).toLocaleString("en-IN")}.`,
+    `Your total assets are ₹${Math.round(totalAssets).toLocaleString("en-IN")} and total liabilities are ₹${Math.round(totalLiabilities).toLocaleString("en-IN")}, giving a net worth of ${formatINR(netWorth)}.`,
   ];
 
   if (netWorth < 0) {

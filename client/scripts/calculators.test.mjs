@@ -177,13 +177,116 @@ test("The list of guides matches the guides themselves", async () => {
   }
 });
 
-test("HRA uses 50% in the eight cities and 40% elsewhere", () => {
+test("HRA uses the lowest of the three limits", () => {
+  const slug = "hra-exemption-calculator";
+  expectOutputs(slug, {}, { exemptHra: 156000, taxableHra: 84000, actualHraReceived: 240000, salaryLimit: 300000, rentLimit: 156000 });
+  expectOutputs(slug, { rentPaidAnnual: 60000 }, { exemptHra: 0, taxableHra: 240000, rentLimit: 0 });
+  expectOutputs(slug, { rentPaidAnnual: 600000 }, { exemptHra: 240000, taxableHra: 0 });
+  // Dearness allowance counts as salary: 10% of 7,00,000 comes off the rent.
+  expectOutputs(slug, { dearnessAllowanceAnnual: 100000 }, { exemptHra: 146000, salaryLimit: 350000 });
+});
+
+test("HRA uses 50% or 40% by city and financial year", () => {
   // Salary 6,00,000. Rent is high enough for the city limit to decide.
   const high = { hraReceivedAnnual: 400000, rentPaidAnnual: 600000 };
-  expectOutputs("hra-exemption-calculator", { ...high, isMetroCity: 1 }, { exemptHra: 300000 });
-  expectOutputs("hra-exemption-calculator", { ...high, isMetroCity: 0 }, { exemptHra: 240000 });
-  const text = JSON.stringify(configs["hra-exemption-calculator"].inputs.find(input => input.key === "isMetroCity"));
-  for (const city of ["Delhi", "Mumbai", "Kolkata", "Chennai", "Bengaluru", "Hyderabad", "Pune", "Ahmedabad"]) assert.ok(text.includes(city), city);
+  for (const [isMetroCity, taxYear, exemptHra] of [[1, 2026, 300000], [1, 2025, 300000], [2, 2026, 300000], [2, 2025, 240000], [0, 2026, 240000], [0, 2025, 240000]]) {
+    expectOutputs("hra-exemption-calculator", { ...high, isMetroCity, taxYear }, { exemptHra });
+  }
+  const cities = configs["hra-exemption-calculator"].inputs.find(input => input.key === "isMetroCity").options;
+  for (const city of ["Delhi", "Mumbai", "Kolkata", "Chennai"]) assert.ok(cities.find(option => option.value === 1).label.includes(city), city);
+  for (const city of ["Bengaluru", "Hyderabad", "Pune", "Ahmedabad"]) assert.ok(cities.find(option => option.value === 2).label.includes(city), city);
+});
+
+test("Gold and older debt funds are taxed at 12.5% without indexation after 24 months", () => {
+  expectOutputs("gold-capital-gains-calculator", {}, { taxAmount: 87500 });
+  expectOutputs("gold-capital-gains-calculator", { holdingPeriodMonths: 24, slabRate: 20 }, { taxAmount: 140000 });
+  expectOutputs("debt-fund-capital-gains-calculator", { purchasedAfterApril2023: 0 }, { taxAmount: 50000 });
+  expectOutputs("debt-fund-capital-gains-calculator", { purchasedAfterApril2023: 0, holdingPeriodMonths: 24 }, { taxAmount: 120000 });
+  expectOutputs("debt-fund-capital-gains-calculator", {}, { taxAmount: 120000 });
+  expectOutputs("real-estate-capital-gains-calculator", { holdingPeriodMonths: 12, slabRate: 20 }, { taxAmount: 1600000 });
+});
+
+test("EPF interest is added once a year and the pension share stops at the wage ceiling", () => {
+  // ₹30,000 a month: 3,600 + (3,600 - 2,082.50) = 5,117.50. Each deposit earns from the next month.
+  const oneYear = { currentAge: 59, retirementAge: 60 };
+  expectOutputs("epf-calculator", oneYear, { totalContribution: 61410, totalInterestEarned: Math.round(5117.5 * 66 * 0.0825 / 12) });
+  // At the ceiling or below it, the employer adds 3.67%.
+  expectOutputs("epf-calculator", { ...oneYear, currentBasicSalaryMonthly: 20000 }, { totalContribution: Math.round(20000 * 0.1567 * 12) });
+  // Money already in the account grows by exactly the yearly rate.
+  const grown = run("epf-calculator", { ...oneYear, existingEpfBalance: 1000000 }).outputs.maturityAmount - run("epf-calculator", oneYear).outputs.maturityAmount;
+  assert.ok(Math.abs(grown - 1082500) <= 1);
+});
+
+test("NPS taxes the part of the lump sum above 60%", () => {
+  const { totalCorpus, lumpSumWithdrawal, taxableLumpSum } = run("nps-calculator", { annuityPercent: 20 }).outputs;
+  assert.ok(Math.abs(lumpSumWithdrawal - totalCorpus * 0.8) <= 1);
+  assert.ok(Math.abs(taxableLumpSum - totalCorpus * 0.2) <= 1);
+  expectOutputs("nps-calculator", {}, { taxableLumpSum: 0 });
+});
+
+test("XIRR finds losses as well as gains", () => {
+  const flows = (amount, days = 365) => ({ cf2Amount: 0, cf4Amount: amount, cf4DaysFromStart: days });
+  for (const [amount, rate] of [[110000, 10], [50000, -50], [10000, -90], [300000, 200]]) expectOutputs("xirr-calculator", flows(amount), { xirrPercent: rate });
+  expectOutputs("xirr-calculator", flows(400000, 730), { xirrPercent: 100 });
+  assert.equal(formatResult("xirrPercent", run("xirr-calculator", flows(-5000)).outputs.xirrPercent, "%"), "Unavailable");
+});
+
+test("Surcharge applies above 50 lakh with marginal relief", () => {
+  const tax = taxable => run("income-tax-calculator-new-regime", { grossAnnualIncome: taxable + 75000 }).outputs.totalTaxPayable;
+  assert.equal(tax(5000000), 1123200); // 10,80,000 plus cess
+  assert.equal(tax(5010000), 1133600); // only the extra 10,000, plus cess
+  assert.equal(tax(8000000), Math.round(1980000 * 1.1 * 1.04));
+  assert.equal(tax(30000000), Math.round(8580000 * 1.25 * 1.04));
+  let last = tax(4850000);
+  for (let income = 4900000; income < 25000000; income += 50000) {
+    const now = tax(income);
+    assert.ok(now >= last && now - last <= 50000 * 1.04 + 1, String(income));
+    last = now;
+  }
+});
+
+test("Schedules end on the headline result", () => {
+  const savings = { goalPlanning: "existingSavings", fire: "existingCorpus" };
+  for (const config of Object.values(configs).filter(({ formulaKey }) => savings[formulaKey])) {
+    const { outputs, yearlyData } = run(config.slug, { [savings[config.formulaKey]]: 50000 });
+    assert.ok(Math.abs(yearlyData.at(-1).balance - (outputs.inflatedTarget ?? outputs.fireNumber)) <= 1, config.slug);
+  }
+  assert.ok(run("emergency-fund-calculator").yearlyData.at(-1).balance >= 240000);
+});
+
+test("Charges, loans, gratuity and premiums follow their rules", () => {
+  // At the breakeven price the trade makes nothing, whatever the broker or trade type.
+  for (const tradeType of [0, 1]) for (const brokerageType of [0, 1]) for (const quantity of [1, 5000]) {
+    const trade = { tradeType, brokerageType, quantity };
+    const { breakEvenSellPrice } = run("brokerage-calculator", trade).outputs;
+    assert.ok(Math.abs(run("brokerage-calculator", { ...trade, sellPrice: breakEvenSellPrice }).outputs.netPnl) <= 0.006 * quantity + 0.01);
+  }
+  // More gold never gives a smaller loan.
+  let last = 0;
+  for (let grams = 1; grams < 100; grams++) {
+    const { eligibleLoanAmount } = run("gold-loan-calculator", { goldWeightGrams: grams }).outputs;
+    assert.ok(eligibleLoanAmount >= last);
+    last = eligibleLoanAmount;
+  }
+  expectOutputs("gratuity-calculator", { monthsInExtraYear: 8 }, { gratuityAmount: Math.round(50000 * 15 * 11 / 26) });
+  expectOutputs("gratuity-calculator", { monthsInExtraYear: 8, isActCovered: 0 }, { gratuityAmount: 250000 });
+  // The first premium is paid today, so one premium costs exactly itself.
+  expectOutputs("premium-payment-comparison-calculator", { premiumPayingYears: 1 }, { presentValueOfRegularPremiums: 20000 });
+  // Five years at ₹12,000 to ₹15,000 of interest: ₹10,000 is exempt in each year.
+  const { totalInterestEarned, taxableInterest } = run("savings-interest-calculator", { averageBalance: 400000, tenureYears: 5 }).outputs;
+  assert.equal(totalInterestEarned - taxableInterest, 50000);
+  assert.equal(formatResult("breakEvenUnits", run("break-even-calculator", { variableCostPerUnit: 600 }).outputs.breakEvenUnits, "units"), "Never");
+});
+
+test("Charts never get a negative slice, and every calculator has one", async () => {
+  const { chartsFor } = await vite.ssrLoadModule("/src/utils/charts.ts");
+  for (const config of Object.values(configs)) {
+    const result = run(config.slug);
+    const charts = chartsFor(config, getFormula(config.formulaKey)(readInputs(config.inputs, "", "")));
+    assert.ok(result.pieData.every(part => part.value >= 0), config.slug);
+    assert.ok(charts.line.length + charts.bar.length + charts.pie.length > 0, config.slug);
+  }
+  assert.deepEqual(run("roi-calculator", { finalValue: 400000 }).pieData, [{ name: "Final Value", value: 400000 }, { name: "Loss", value: 100000 }]);
 });
 
 test("Rent vs Buy names whichever side is ahead", () => {

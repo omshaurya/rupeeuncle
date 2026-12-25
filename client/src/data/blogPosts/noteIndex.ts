@@ -675,7 +675,7 @@ export const noteIndex: Record<string, NoteSummary> = {
       "credit-card-payoff-calculator",
       "debt-payoff-calculator"
     ],
-    "minutes": 3
+    "minutes": 4
   },
   "how-to-get-out-of-debt": {
     "title": "How do you get out of debt?",

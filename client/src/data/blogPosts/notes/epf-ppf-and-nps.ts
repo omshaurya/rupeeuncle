@@ -36,8 +36,8 @@ export default {
     {
       title: "EPF: what leaves your salary",
       body: [
-        "You pay 12% of your basic pay and dearness allowance, and your employer pays the same. But a part of the employer’s money, up to ₹1,250 a month on the present ₹15,000 wage limit, goes to a pension scheme called EPS. So your EPF grows by a bit less than 24%.",
-        "On a basic pay of ₹40,000 you put in ₹4,800. Your employer puts ₹3,550 into EPF and ₹1,250 into EPS.",
+        "You pay 12% of your basic pay and dearness allowance, and your employer pays the same. But a part of the employer’s money, up to ₹2,083 a month on the ₹25,000 wage limit that began in September 2026, goes to a pension scheme called EPS. So your EPF grows by a bit less than 24%.",
+        "On a basic pay of ₹40,000 you put in ₹4,800. Your employer puts ₹2,717 into EPF and ₹2,083 into EPS.",
       ],
     },
     {

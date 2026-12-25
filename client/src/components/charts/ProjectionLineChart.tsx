@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { YearlyRow } from "../../types/calculator";
-import { legendText, tooltipStyle } from "./chartStyle";
+import { legendText, tooltipStyle, useAnimated } from "./chartStyle";
 import { formatCompactINR, formatINR } from "../../utils/formatters";
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
 }
 
 export default function ProjectionLineChart({ data, lines }: Props) {
+  const animated = useAnimated();
   return (
     <div className="h-96 w-full" role="img" aria-label="Year-wise projection line chart">
       <ResponsiveContainer width="100%" height="100%">
@@ -53,7 +54,8 @@ export default function ProjectionLineChart({ data, lines }: Props) {
               name={line.label}
               stroke={line.color}
               strokeWidth={3}
-              dot={false}
+              dot={data.length === 1} // a single year has no line to draw
+              isAnimationActive={animated}
               animationDuration={600}
             />
           ))}

@@ -69,7 +69,7 @@ export default {
     "Nobody can predict exchange rates reliably, so plan for both directions.",
   ],
   faqs: [
-    { question: "Is a rupee at 90 weaker than a yen at 0.6 per rupee?", answer: "The number alone says nothing. Countries simply chose different units. What matters is how the value changes over time." },
+    { question: "One yen costs less than a rupee. Does that make the rupee stronger?", answer: "No. The number alone says nothing. Countries simply chose different units. What matters is how the value changes over time." },
     { question: "Can India make the rupee equal to the dollar?", answer: "By law it could rename its units, but prices and wages would change in the same proportion and nobody would be richer." },
     { question: "Should I buy dollars to protect myself?", answer: "If you will have costs in dollars, yes, a little at a time. Otherwise some money in international funds gives protection and a chance of growth." },
   ],

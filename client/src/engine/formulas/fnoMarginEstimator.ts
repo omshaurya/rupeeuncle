@@ -37,7 +37,7 @@ export const fnoMarginEstimatorFormula: FormulaFn = (inputs) => {
 
   const pieData = [
     { name: "Exposure Margin (estimated)", value: Math.round(exposureMargin) },
-    { name: "Contract Value", value: Math.round(totalContractValue) },
+    { name: "Rest of Contract Value", value: Math.round(totalContractValue - exposureMargin) },
   ];
 
   const insights: string[] = [

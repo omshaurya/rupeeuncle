@@ -9,8 +9,8 @@ import type { FormulaFn } from "../../types/calculator";
  * For employers NOT covered under the Act:
  *   Gratuity = (Average Salary of Last 10 Months) × 15 × Years of Service / 30
  *
- * Years of service rounding: a part-year of 6+ months rounds UP to the next full year;
- * less than 6 months rounds DOWN.
+ * Years of service: under the Act a part-year of 6+ months rounds UP to the next full year
+ * and less than 6 months rounds DOWN. Outside the Act only completed years count.
  *
  * Tax exemption (Section 10(10)): the exempt amount is the LEAST of:
  *   1. ₹20,00,000 (statutory cap, raised from ₹10L in March 2018, unrevised as of 2026)
@@ -29,9 +29,8 @@ export const gratuityFormula: FormulaFn = (inputs) => {
   const isActCovered = (inputs.isActCovered ?? 1) === 1;
   const isGovernmentEmployee = (inputs.isGovernmentEmployee ?? 0) === 1;
 
-  // Round years: 6+ months rounds up, less than 6 rounds down
   const roundedYears =
-    monthsInExtraYear >= 6 ? yearsOfServiceRaw + 1 : yearsOfServiceRaw;
+    isActCovered && monthsInExtraYear >= 6 ? yearsOfServiceRaw + 1 : yearsOfServiceRaw;
 
   const divisor = isActCovered ? 26 : 30;
   const gratuityAmount = (lastDrawnSalary * 15 * roundedYears) / divisor;

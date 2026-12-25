@@ -1,4 +1,5 @@
 import type { FormulaFn } from "../../types/calculator";
+import { cessNote } from "./newRegimeTax";
 
 /**
  * Capital Gains Calculator — Listed Equity Shares & Equity-Oriented Mutual Funds.
@@ -55,7 +56,7 @@ export const capitalGainsFormula: FormulaFn = (inputs) => {
     totalGain > 0
       ? [
           { name: "Exempt Gain", value: Math.round(exemptGain) },
-          { name: "Taxable Gain", value: Math.round(taxableGain) },
+          { name: "Taxable Gain (after tax)", value: Math.round(taxableGain) - Math.round(taxAmount) },
           { name: "Tax Payable", value: Math.round(taxAmount) },
         ]
       : [{ name: "Capital Loss", value: Math.round(Math.abs(totalGain)) }];
@@ -77,6 +78,8 @@ export const capitalGainsFormula: FormulaFn = (inputs) => {
   insights.push(
     "This calculator covers listed equity shares and equity-oriented mutual funds only. Capital gains rules for debt funds, real estate, and gold differ — not just in rate, but in the underlying rules."
   );
+
+  if (taxAmount > 0) insights.push(cessNote(taxAmount));
 
   return {
     outputs: {

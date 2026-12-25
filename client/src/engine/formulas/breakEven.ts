@@ -52,7 +52,7 @@ export const breakEvenFormula: FormulaFn = (inputs) => {
     if (currentMonthlyUnits > 0) {
       insights.push(
         marginOfSafetyUnits >= 0
-          ? `At your current sales of ${currentMonthlyUnits.toLocaleString("en-IN")} units/month, you're ${marginOfSafetyPercent.toFixed(1)}% above break-even — your margin of safety.`
+          ? `At your current sales of ${currentMonthlyUnits.toLocaleString("en-IN")} units/month, you're above break-even. Sales could fall by ${marginOfSafetyPercent.toFixed(1)}% before you make a loss — that is your margin of safety.`
           : `At your current sales of ${currentMonthlyUnits.toLocaleString("en-IN")} units/month, you're below break-even by ${Math.abs(marginOfSafetyUnits).toLocaleString("en-IN")} units.`
       );
     }

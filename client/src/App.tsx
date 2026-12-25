@@ -6,6 +6,7 @@ function ScrollToTop() {
   useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname]);
   return null;
 }
+import ErrorBoundary from "./components/ErrorBoundary";
 import Layout from "./components/layout/Layout";
 import HomePage from "./pages/HomePage";
 const CalculatorsListPage = lazy(() => import("./pages/CalculatorsListPage"));
@@ -24,7 +25,7 @@ const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 function App() {
   return (
-    <Suspense fallback={<p role="status" className="p-10 text-center">Loading…</p>}>
+    <ErrorBoundary><Suspense fallback={<p role="status" className="p-10 text-center">Loading…</p>}>
       <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
@@ -46,7 +47,7 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </Suspense>
+    </Suspense></ErrorBoundary>
   );
 }
 
